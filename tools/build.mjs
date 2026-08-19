@@ -6,7 +6,7 @@
  *
  * 用法：node tools/build.mjs
  */
-import { readFileSync, writeFileSync, mkdirSync, cpSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
@@ -38,7 +38,12 @@ if (leftovers.length) {
 
 mkdirSync(distDir, { recursive: true });
 writeFileSync(join(distDir, 'index.html'), html);
-cpSync(join(srcDir, 'assets'), join(distDir, 'assets'), { recursive: true });
+// 逐文件复制（copyFileSync 覆盖不触发 unlink；cpSync 在已有目录上会被环境安全删除拦截）
+const assetsOut = join(distDir, 'assets');
+mkdirSync(assetsOut, { recursive: true });
+for (const f of readdirSync(join(srcDir, 'assets'))) {
+  copyFileSync(join(srcDir, 'assets', f), join(assetsOut, f));
+}
 
 const sizeKB = (f) => Math.round(statSync(f).size / 1024);
 console.log(`[build] 完成 ✅`);

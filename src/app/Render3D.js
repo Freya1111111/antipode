@@ -26,6 +26,7 @@ APP.Render3D = (function () {
   let ray = null;
   let raycaster;
   let clock;
+  let cameraDriver = null; // 动画接管相机的驱动函数（AnimModule 注入），null = 轨道相机
 
   // 相机球坐标（绕地球旋转）
   const cam = { theta: 0.9, phi: 1.1, radius: CAM_DEFAULT_R };
@@ -290,8 +291,9 @@ APP.Render3D = (function () {
     if (state.onPick) state.onPick(ll.lat, ll.lon);
   }
 
-  /** 平滑相机跟随目标 */
+  /** 平滑相机跟随目标（动画接管时交给 cameraDriver） */
   function updateCamera(dt) {
+    if (cameraDriver) { cameraDriver(dt); return; }
     if (autoRotate.on) target.theta += autoRotate.speed * dt;
     const k = 1 - Math.pow(0.001, dt); // 平滑系数
     cam.theta += (target.theta - cam.theta) * k;
@@ -379,7 +381,33 @@ APP.Render3D = (function () {
   /** 动画期间禁用/恢复自转 */
   function setAutoRotate(v) { autoRotate.on = !!v; }
 
-  return { init, setLocation, pickAt, resize, setAutoRotate, detectWebGL, state };
+  // ---------- 动画接管钩子（AnimModule 专用，方案书 §4.3） ----------
+  /** 暴露场景内部对象（只读使用） */
+  function getCtx() {
+    return { scene, camera, earthGroup, earthMesh, atmosphere, EARTH_R };
+  }
+  /** 注入/移除相机驱动：fn(dt) 每帧直接控制 camera；传 null 交还轨道相机 */
+  function setCameraDriver(fn) { cameraDriver = fn || null; }
+  /** 地球（含标记）与大气整体显隐 —— 穿心隧道段使用 */
+  function setEarthVisible(v) {
+    earthGroup.visible = !!v;
+    atmosphere.visible = !!v;
+  }
+  /** 设置/清除雾效（隧道氛围），传 null 清除 */
+  function setFog(fog) { scene.fog = fog || null; }
+  /** 动画结束后把轨道相机参数同步到当前 camera 位姿，避免交还时跳变 */
+  function syncOrbitFromCamera() {
+    const p = camera.position;
+    const r = Math.max(p.length(), 1e-6);
+    cam.radius = target.radius = clamp(r, CAM_MIN_R, CAM_MAX_R);
+    cam.phi = target.phi = clamp(Math.acos(clamp(p.y / r, -1, 1)), 0.12, Math.PI - 0.12);
+    cam.theta = target.theta = Math.atan2(p.z, p.x);
+  }
+
+  return {
+    init, setLocation, pickAt, resize, setAutoRotate, detectWebGL, state,
+    getCtx, setCameraDriver, setEarthVisible, setFog, syncOrbitFromCamera,
+  };
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 })();
