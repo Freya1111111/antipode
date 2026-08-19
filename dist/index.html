@@ -5,61 +5,117 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>对跖点 · Antipode —— 从这里，穿过地心到对面</title>
   <style>
+    /* ================= 设计变量（融合「对跖点指挥台」：深蓝黑 / 橙金 / 蓝紫 / 青蓝） ================= */
     :root {
-      --panel-bg: rgba(10, 14, 26, 0.82);
-      --panel-border: rgba(120, 160, 255, 0.18);
-      --text: #dfe7ff;
-      --text-dim: #8fa0c8;
-      --accent: #33ccff;
-      --red: #ff4455;
+      --bg: #020409;
+      --panel: rgba(9, 13, 26, 0.72);
+      --panel-border: rgba(110, 150, 255, 0.16);
+      --text: #e6ecff;
+      --text-dim: #7f8db3;
+      --gold: #ffb054;        /* 橙金：Me / 起点 */
+      --violet: #9b8cff;      /* 蓝紫：城市节点 */
+      --cyan: #4fd2ff;        /* 青蓝：对跖点 / 强调 */
+      --hairline: rgba(255, 255, 255, 0.07);
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { height: 100%; overflow: hidden; background: #02030a; color: var(--text); font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+    html, body {
+      height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
 
     #gl { position: fixed; inset: 0; cursor: grab; }
     #gl:active { cursor: grabbing; }
 
-    /* 信息面板 */
-    #panel {
-      position: fixed;
-      top: 16px; left: 16px;
-      width: 330px; max-width: calc(100vw - 32px);
-      max-height: calc(100vh - 32px);
-      overflow-y: auto;
-      background: var(--panel-bg);
+    /* ================= 通用 HUD 面板质感 ================= */
+    .hud {
+      position: fixed; z-index: 10;
+      background: var(--panel);
       border: 1px solid var(--panel-border);
-      border-radius: 14px;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      padding: 16px 18px;
-      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
-      z-index: 10;
+      border-radius: 12px;
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+
+    /* ---------- 顶栏：品牌 + 3D/2D 切换（左上） ---------- */
+    #topbar {
+      top: 18px; left: 18px;
+      display: flex; align-items: center; gap: 14px;
+      padding: 10px 14px;
+    }
+    #brand { line-height: 1.2; user-select: none; }
+    #brand .zh { font-size: 14px; font-weight: 700; letter-spacing: 2px; }
+    #brand .en { font-size: 9px; color: var(--text-dim); letter-spacing: 3px; }
+    .seg {
+      display: flex; padding: 3px; gap: 3px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+    }
+    .seg button {
+      border: none; background: transparent; color: var(--text-dim);
+      font-size: 12px; font-weight: 600; letter-spacing: 1px;
+      padding: 5px 16px; border-radius: 999px; cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .seg button.active {
+      background: linear-gradient(135deg, rgba(79,210,255,0.22), rgba(155,140,255,0.22));
+      color: #fff;
+      box-shadow: 0 0 12px rgba(79,210,255,0.25), inset 0 0 0 1px rgba(120,180,255,0.35);
+    }
+    .seg button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* ---------- 右上：状态芯片 ---------- */
+    #status {
+      top: 18px; right: 18px;
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 16px;
+      font-family: Consolas, Menlo, monospace;
+      font-size: 11px; color: var(--text-dim); letter-spacing: 1px;
+      user-select: none;
+    }
+    #status .live {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #3ddc84; box-shadow: 0 0 8px #3ddc84;
+      animation: blink 2.4s ease-in-out infinite;
+    }
+    @keyframes blink { 50% { opacity: 0.35; } }
+    #status b { color: var(--text); font-weight: 600; }
+
+    /* ---------- 信息面板（左侧，HUD 质感） ---------- */
+    #panel {
+      top: 76px; left: 18px;
+      width: 320px; max-width: calc(100vw - 36px);
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding: 14px 16px;
       font-size: 13px;
       line-height: 1.55;
     }
     #panel::-webkit-scrollbar { width: 4px; }
     #panel::-webkit-scrollbar-thumb { background: rgba(120,160,255,0.25); border-radius: 2px; }
 
-    #title { font-size: 17px; font-weight: 700; letter-spacing: 1px; margin-bottom: 2px; }
-    #title .en { font-size: 11px; color: var(--text-dim); font-weight: 400; letter-spacing: 2px; }
-    #subtitle { font-size: 11px; color: var(--text-dim); margin: 6px 0 12px; border-bottom: 1px solid var(--panel-border); padding-bottom: 10px; }
+    #subtitle { font-size: 11px; color: var(--text-dim); margin: 6px 0 12px; border-bottom: 1px solid var(--hairline); padding-bottom: 10px; }
 
     .section { margin-bottom: 12px; }
-    .section-title { font-size: 11px; color: var(--text-dim); letter-spacing: 2px; margin-bottom: 6px; }
+    .section-title { font-size: 10px; color: var(--text-dim); letter-spacing: 2px; margin-bottom: 6px; font-weight: 600; }
 
-    .coord { background: rgba(255, 255, 255, 0.04); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.06); }
+    .coord { background: rgba(255, 255, 255, 0.04); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; border: 1px solid var(--hairline); }
     .coord-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 8px currentColor; background: currentColor; }
     .coord-label { font-weight: 600; }
     .coord-land { margin-left: auto; font-size: 11px; padding: 1px 8px; border-radius: 999px; }
     .coord-land.land { background: rgba(64, 200, 110, 0.15); color: #54e07e; }
-    .coord-land.sea { background: rgba(51, 204, 255, 0.15); color: var(--accent); }
+    .coord-land.sea { background: rgba(79, 210, 255, 0.15); color: var(--cyan); }
+    .coord-place { font-size: 11px; color: #a9c4ff; margin-bottom: 4px; }
     .coord-val { font-family: "Consolas", "Menlo", monospace; font-size: 15px; letter-spacing: 0.5px; }
     .coord-dms { font-family: "Consolas", "Menlo", monospace; font-size: 12px; color: var(--text-dim); }
     .coord-near { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
 
     #stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .stat { background: rgba(255,255,255,0.04); border-radius: 10px; padding: 8px 10px; border: 1px solid rgba(255,255,255,0.06); }
+    .stat { background: rgba(255,255,255,0.04); border-radius: 10px; padding: 8px 10px; border: 1px solid var(--hairline); }
     .stat-k { display: block; font-size: 10px; color: var(--text-dim); letter-spacing: 1px; }
     .stat-v { font-size: 13px; font-weight: 600; color: #cfe4ff; }
 
@@ -68,7 +124,7 @@
     .input {
       width: 100%;
       background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(120,160,255,0.2);
+      border: 1px solid rgba(110,150,255,0.22);
       border-radius: 8px;
       color: var(--text);
       padding: 8px 10px;
@@ -76,11 +132,11 @@
       outline: none;
       transition: border-color 0.2s;
     }
-    .input:focus { border-color: rgba(51,204,255,0.6); }
-    .input::placeholder { color: rgba(143,160,200,0.7); }
+    .input:focus { border-color: rgba(79,210,255,0.6); }
+    .input::placeholder { color: rgba(127,141,179,0.7); }
     #search-list {
       position: absolute; top: 100%; left: 0; right: 0;
-      background: rgba(14, 19, 34, 0.97);
+      background: rgba(9, 13, 26, 0.97);
       border: 1px solid var(--panel-border);
       border-radius: 8px;
       margin-top: 4px;
@@ -89,24 +145,24 @@
       z-index: 20;
     }
     #search-list.show { display: block; }
-    .candidate { padding: 8px 10px; cursor: pointer; font-size: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .candidate { padding: 8px 10px; cursor: pointer; font-size: 12px; border-bottom: 1px solid var(--hairline); }
     .candidate:last-child { border-bottom: none; }
-    .candidate:hover { background: rgba(51,204,255,0.1); }
+    .candidate:hover { background: rgba(79,210,255,0.1); }
     .candidate.empty { color: var(--text-dim); cursor: default; }
     .candidate .c-sub { display: block; color: var(--text-dim); font-size: 10px; margin-top: 2px; }
     .btn-row { display: flex; gap: 8px; margin: 8px 0; }
     .btn {
       flex: 1;
-      background: rgba(51,204,255,0.12);
-      border: 1px solid rgba(51,204,255,0.35);
-      color: var(--accent);
+      background: rgba(79,210,255,0.12);
+      border: 1px solid rgba(79,210,255,0.35);
+      color: var(--cyan);
       border-radius: 8px;
       padding: 8px 10px;
       font-size: 12px;
       cursor: pointer;
       transition: background 0.2s;
     }
-    .btn:hover { background: rgba(51,204,255,0.22); }
+    .btn:hover { background: rgba(79,210,255,0.22); }
     .btn:disabled { opacity: 0.5; cursor: wait; }
     #locate-error {
       display: none;
@@ -124,7 +180,7 @@
     #degraded-banner {
       display: none;
       position: fixed;
-      top: 12px; left: 50%; transform: translateX(-50%);
+      top: 70px; left: 50%; transform: translateX(-50%);
       background: rgba(255, 170, 40, 0.15);
       border: 1px solid rgba(255, 170, 40, 0.4);
       color: #ffc46a;
@@ -152,19 +208,113 @@
     #facts .fact { padding: 4px 0; }
     #facts .fact b { color: #a9c4ff; font-weight: 600; }
 
-    /* 底部提示 */
-    #hint {
-      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
-      font-size: 11px; color: rgba(223, 231, 255, 0.55);
-      background: rgba(10, 14, 26, 0.6);
-      border: 1px solid rgba(120,160,255,0.12);
-      padding: 6px 16px; border-radius: 999px;
-      backdrop-filter: blur(8px);
-      z-index: 10;
-      white-space: nowrap;
+    /* ---------- 左下：图例 ---------- */
+    #legend {
+      left: 18px; bottom: 18px;
+      padding: 12px 16px 13px;
+      font-size: 11px;
+      min-width: 168px;
+      user-select: none;
     }
+    #legend h4 {
+      font-size: 10px; font-weight: 600; color: var(--text-dim);
+      letter-spacing: 3px; margin-bottom: 9px;
+    }
+    .lg-row { display: flex; align-items: center; gap: 9px; padding: 3.5px 0; color: #c3cdec; }
+    .lg-dot { width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 7px currentColor; background: currentColor; }
+    .lg-line { width: 22px; height: 0; border-top: 2px solid; border-radius: 2px; }
+    .lg-line.flow { border-image: linear-gradient(90deg, var(--gold), var(--cyan)) 1; box-shadow: 0 0 6px rgba(255,176,84,0.5); }
 
-    /* 穿心动画：闪光 / 暗角 / HUD */
+    /* ---------- 底部中：圆形 dock ---------- */
+    #dock {
+      left: 50%; bottom: 18px; transform: translateX(-50%);
+      display: flex; gap: 10px; padding: 9px 12px; border-radius: 999px;
+    }
+    .dock-btn {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--hairline);
+      color: var(--text-dim);
+      font-size: 15px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.22s ease;
+      position: relative;
+    }
+    .dock-btn:hover { color: #fff; border-color: rgba(120,180,255,0.4); box-shadow: 0 0 14px rgba(79,210,255,0.2); }
+    .dock-btn.on {
+      color: var(--cyan);
+      background: rgba(79,210,255,0.12);
+      border-color: rgba(79,210,255,0.45);
+      box-shadow: 0 0 14px rgba(79,210,255,0.28), inset 0 0 8px rgba(79,210,255,0.12);
+    }
+    .dock-btn::after {
+      content: attr(data-tip);
+      position: absolute; bottom: calc(100% + 9px); left: 50%; transform: translateX(-50%);
+      background: rgba(10, 15, 30, 0.95); border: 1px solid var(--panel-border);
+      color: var(--text); font-size: 10px; letter-spacing: 1px;
+      padding: 4px 10px; border-radius: 6px; white-space: nowrap;
+      opacity: 0; pointer-events: none; transition: opacity 0.18s;
+    }
+    .dock-btn:hover::after { opacity: 1; }
+
+    /* ---------- 右下：开关组 ---------- */
+    #switches {
+      right: 18px; bottom: 18px;
+      padding: 12px 16px;
+      display: flex; flex-direction: column; gap: 10px;
+      font-size: 11px; color: #c3cdec;
+      user-select: none;
+    }
+    .sw-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .switch {
+      width: 34px; height: 19px; border-radius: 999px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid var(--hairline);
+      cursor: pointer; position: relative;
+      transition: background 0.25s;
+      flex: none;
+    }
+    .switch::before {
+      content: ""; position: absolute; top: 2px; left: 2px;
+      width: 13px; height: 13px; border-radius: 50%;
+      background: #8fa0c8; transition: all 0.25s ease;
+    }
+    .switch.on { background: rgba(79,210,255,0.3); border-color: rgba(79,210,255,0.5); }
+    .switch.on::before { left: 17px; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+
+    /* ---------- 悬浮信息卡 ---------- */
+    #tip {
+      position: fixed; z-index: 20; display: none;
+      pointer-events: none;
+      background: rgba(8, 12, 24, 0.9);
+      border: 1px solid rgba(120,180,255,0.3);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 11px; line-height: 1.6;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 28px rgba(0,0,0,0.5);
+    }
+    #tip .t-name { font-size: 13px; font-weight: 700; letter-spacing: 1px; }
+    #tip .t-coord { font-family: Consolas, Menlo, monospace; color: var(--text-dim); }
+
+    /* ---------- 加载遮罩 ---------- */
+    #loader {
+      position: fixed; inset: 0; z-index: 100;
+      background: var(--bg);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 18px; transition: opacity 0.8s ease;
+    }
+    #loader.hide { opacity: 0; pointer-events: none; }
+    #loader .ring {
+      width: 46px; height: 46px; border-radius: 50%;
+      border: 2px solid rgba(79,210,255,0.15);
+      border-top-color: var(--cyan);
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #loader .txt { font-size: 11px; color: var(--text-dim); letter-spacing: 4px; }
+
+    /* ---------- 穿心动画（k3）：闪光 / 暗角 / HUD ---------- */
     #anim-flash {
       position: fixed; inset: 0;
       background: #fff;
@@ -184,9 +334,9 @@
     #anim-hud {
       display: none;
       position: fixed;
-      bottom: 18px; left: 50%; transform: translateX(-50%);
+      bottom: 74px; left: 50%; transform: translateX(-50%);
       align-items: center; gap: 12px;
-      background: var(--panel-bg);
+      background: var(--panel);
       border: 1px solid var(--panel-border);
       border-radius: 999px;
       backdrop-filter: blur(12px);
@@ -203,7 +353,7 @@
     #anim-phase { font-size: 12px; font-weight: 600; letter-spacing: 1px; color: #ffd9a8; }
     #anim-depth { font-size: 10px; color: var(--text-dim); font-family: "Consolas", "Menlo", monospace; min-height: 12px; }
     #anim-bar { width: 150px; height: 4px; background: rgba(255, 255, 255, 0.12); border-radius: 2px; overflow: hidden; }
-    #anim-bar-fill { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff7733, #33ccff); transition: width 0.15s linear; }
+    #anim-bar-fill { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff7733, var(--cyan)); transition: width 0.15s linear; }
     .abtn {
       background: rgba(255, 119, 51, 0.12);
       border: 1px solid rgba(255, 119, 51, 0.4);
@@ -217,25 +367,59 @@
     }
     .abtn:hover { background: rgba(255, 119, 51, 0.25); }
 
-    /* 移动端：面板折叠为底部抽屉 */
-    @media (max-width: 720px) {
+    /* 底部提示 */
+    #hint {
+      position: fixed; bottom: 74px; left: 50%; transform: translateX(-50%);
+      font-size: 10px; letter-spacing: 2px; color: rgba(230,236,255,0.4);
+      background: rgba(9, 13, 26, 0.5);
+      padding: 6px 16px; border-radius: 999px;
+      backdrop-filter: blur(8px);
+      z-index: 5;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity 0.5s;
+    }
+
+    /* ---------- 移动端适配 ---------- */
+    @media (max-width: 760px) {
       #panel {
-        top: auto; bottom: 44px; left: 8px; right: 8px;
+        top: auto; bottom: 74px; left: 8px; right: 8px;
         width: auto; max-width: none;
-        max-height: 42vh;
-        border-radius: 12px;
+        max-height: 40vh;
       }
-      #hint { display: none; }
-      #anim-hud { bottom: auto; top: 12px; gap: 8px; padding: 6px 12px; }
+      #legend, #switches, #status { display: none; }
+      #anim-hud { bottom: 68px; gap: 8px; padding: 6px 12px; }
       #anim-bar { width: 90px; }
     }
   </style>
 </head>
 <body>
+
+  <!-- 3D 画布 -->
   <div id="gl"></div>
 
-  <aside id="panel">
-    <div id="title">对跖点 <span class="en">ANTIPODE</span></div>
+  <!-- 顶栏：品牌 + 3D/2D 切换 -->
+  <div id="topbar" class="hud">
+    <div id="brand">
+      <div class="zh">对跖点</div>
+      <div class="en">ANTIPODE</div>
+    </div>
+    <div class="seg">
+      <button id="mode-3d" class="active">3D</button>
+      <button id="mode-2d">2D</button>
+    </div>
+  </div>
+
+  <!-- 右上：状态芯片 -->
+  <div id="status" class="hud">
+    <span class="live"></span>
+    <span>LINK <b>ONLINE</b></span>
+    <span id="clock">--:--:--</span>
+    <span>NODE <b id="node-count">0</b></span>
+  </div>
+
+  <!-- 信息面板（定位 / 位置 / 数据 / 冷知识 / 动画 / 分享） -->
+  <aside id="panel" class="hud">
     <div id="subtitle">点选地球上任意位置，找出它穿过地心的正对面 —— 垂直挖洞，你会从哪冒出来？</div>
 
     <div class="section">
@@ -273,8 +457,35 @@
     <div id="share-msg"></div>
   </aside>
 
-  <div id="degraded-banner">⚠️ 当前设备不支持 WebGL，已切换为 2D 地图模式</div>
+  <!-- 左下：图例 -->
+  <div id="legend" class="hud">
+    <h4>图例 LEGEND</h4>
+    <div class="lg-row"><i class="lg-dot" style="color:var(--gold)"></i>Me · 当前位置</div>
+    <div class="lg-row"><i class="lg-dot" style="color:var(--cyan)"></i>对跖点 · 地心正对面</div>
+    <div class="lg-row"><i class="lg-dot" style="color:var(--violet)"></i>城市节点</div>
+    <div style="height:1px;background:var(--hairline);margin:7px 0"></div>
+    <div class="lg-row"><i class="lg-line flow"></i>对跖链路 · 穿越地心</div>
+  </div>
 
+  <!-- 底部中：圆形功能 dock -->
+  <div id="dock" class="hud">
+    <button class="dock-btn on" id="btn-spin"  data-tip="自动旋转">⟳</button>
+    <button class="dock-btn on" id="btn-arcs"  data-tip="链路显示">⌁</button>
+    <button class="dock-btn on" id="btn-label" data-tip="标签显示">🏷</button>
+    <button class="dock-btn"    id="btn-reset" data-tip="重置视角">◎</button>
+    <button class="dock-btn"    id="btn-full"  data-tip="全屏">⛶</button>
+  </div>
+
+  <!-- 右下：开关 -->
+  <div id="switches" class="hud">
+    <div class="sw-row"><span>夜间城市灯光</span><div class="switch on" id="sw-night"></div></div>
+    <div class="sw-row"><span>大气辉光</span><div class="switch on" id="sw-atmo"></div></div>
+  </div>
+
+  <!-- 悬浮信息卡 -->
+  <div id="tip"></div>
+
+  <!-- 穿心动画 HUD（k3） -->
   <div id="anim-vignette"></div>
   <div id="anim-flash"></div>
   <div id="anim-hud">
@@ -286,6 +497,14 @@
     <button id="anim-pause" class="abtn">⏸ 暂停</button>
     <button id="anim-speed" class="abtn">1x</button>
     <button id="anim-skip" class="abtn">⏭ 跳过</button>
+  </div>
+
+  <div id="degraded-banner">⚠️ 当前设备不支持 WebGL，已切换为 2D 地图模式</div>
+
+  <!-- 加载遮罩 -->
+  <div id="loader">
+    <div class="ring"></div>
+    <div class="txt">正在接入卫星影像 …</div>
   </div>
 
   <div id="hint">拖动旋转 · 滚轮缩放 · 点击地表定位</div>
@@ -1209,7 +1428,16 @@ APP.DataModule = (function () {
       .map((c) => ({ name: c.n, country: c.c, lat: c.la, lon: c.lo, pop: c.p }));
   }
 
-  return { init, landAt, nearestCity, searchCities, RES, COLS, ROWS };
+  /** 按人口取前 n 个大城市（3D 城市节点用） */
+  function topCities(n) {
+    const limit = n || 14;
+    return [...cities]
+      .sort((a, b) => (b.p || 0) - (a.p || 0))
+      .slice(0, limit)
+      .map((c) => ({ name: c.n, country: c.c, lat: c.la, lon: c.lo, pop: c.p }));
+  }
+
+  return { init, landAt, nearestCity, searchCities, topCities, RES, COLS, ROWS };
 })();
 
 </script>
@@ -1433,12 +1661,13 @@ APP.LocationModule = (function () {
   <!-- inline: app/Render3D.js -->
 <script>
 /**
- * Render3D —— Three.js 3D 写实地球场景
+ * Render3D —— Three.js 3D 写实地球场景（融合「对跖点指挥台」HUD 视觉）
  * 依赖：window.THREE（three.min.js r148）、APP.GeoModule、APP.DataModule
  *
- * 对齐常量（浏览器验证后微调）：
- *   TEX_LON_OFFSET_DEG  纹理经度偏移（度）：贴图与标记错位时调整
- *   TEX_V_FLIP          canvas 行序是否翻转
+ * 视觉：昼夜混合（背阳面城市灯光）、云层（存在即加载）、大气渐变辉光、
+ *       发光点位（核心+光晕+药丸标签+呼吸+hover）、对跖链路流光弧线、
+ *       相机阻尼 + 静止 3s 恢复自转。
+ * 动画钩子（AnimModule 专用，勿改）：getCtx / setCameraDriver / setEarthVisible / setFog / syncOrbitFromCamera
  */
 window.APP = window.APP || {};
 APP.Render3D = (function () {
@@ -1446,34 +1675,46 @@ APP.Render3D = (function () {
 
   const TEX_LON_OFFSET_DEG = 0;
   const TEX_V_FLIP = false;
-  const EARTH_R = 1.0;            // 场景中地球半径
-  const CAM_DEFAULT_R = 2.6;      // 相机默认距离
+  const EARTH_R = 1.0;
+  const CAM_DEFAULT_R = 2.6;
   const CAM_MIN_R = 1.35;
   const CAM_MAX_R = 8.0;
+  const CITY_COUNT = 14;             // 3D 城市节点数
+  const SPIN_IDLE = 3.0;             // 静止多久恢复自转（秒）
 
   const G = () => APP.GeoModule;
   const D = () => APP.DataModule;
 
-  let renderer, scene, camera, earthGroup, earthMesh, atmosphere;
-  let starfieldTex;
-  let markerSource, markerAntipode;
-  let ray = null;
-  let raycaster;
-  let clock;
-  let cameraDriver = null; // 动画接管相机的驱动函数（AnimModule 注入），null = 轨道相机
+  // 点位配色（对齐图例）
+  const COLOR = { me: 0xffb054, antipode: 0x4fd2ff, city: 0x9b8cff };
 
-  // 相机球坐标（绕地球旋转）
+  let renderer, scene, camera, earthGroup, earthMesh, atmosphere;
+  let starfieldTex, cloudMesh;
+  let pointsGroup, arcsGroup, hitMeshes = [];
+  let mePointG, antiPointG, arcLink = null;
+  let arcMatLink = null;
+  let raycaster, clock;
+  let cameraDriver = null;
+  let hoveredPoint = null;
+  let idleTimer = 0;
+
   const cam = { theta: 0.9, phi: 1.1, radius: CAM_DEFAULT_R };
-  const target = { theta: 0.9, phi: 1.1, radius: CAM_DEFAULT_R }; // 平滑目标
-  const autoRotate = { on: true, speed: 0.05 }; // 弧度/秒
+  const target = { theta: 0.9, phi: 1.1, radius: CAM_DEFAULT_R };
+  const autoRotate = { on: true, speed: 0.05 };
+  const night = { on: true };
+  const arcsOn = { on: true };
+  const labelsOn = { on: true };
 
   const state = {
     hasLocation: false,
-    onPick: null,          // 点选回调 (lat, lon)
-    onLocate: null,        // 定位完成回调
+    onPick: null,          // (lat, lon) 点击地表/城市
+    onLocate: null,        // (a, b) 定位完成
+    onHover: null,         // (point|null) 悬浮点位
+    onNodes: null,         // (count) 节点数
+    onReady: null,         // 主纹理加载完成（隐藏 loader）
   };
 
-  // ---------- 场景初始化 ----------
+  // ---------- 初始化 ----------
   function init(container) {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -1486,13 +1727,13 @@ APP.Render3D = (function () {
 
     clock = new THREE.Clock();
     raycaster = new THREE.Raycaster();
-    ray = { x: 0, y: 0 };
 
     buildStarfield();
     buildEarth();
-    buildMarkers();
     buildLights();
     buildAtmosphere();
+    buildPoints();
+    buildLink();
 
     bindEvents(container);
     window.addEventListener('resize', () => resize(container));
@@ -1501,8 +1742,9 @@ APP.Render3D = (function () {
     return { renderer, scene, camera };
   }
 
-  /** 星空背景（galaxy_starfield.png 等距柱状） */
+  // ---------- 星空（压暗保持高级感） ----------
   function buildStarfield() {
+    scene.background = new THREE.Color(0x020409);
     const img = new Image();
     img.onload = () => {
       starfieldTex = new THREE.Texture(img);
@@ -1510,43 +1752,82 @@ APP.Render3D = (function () {
       scene.background = starfieldTex;
     };
     img.src = 'assets/starfield.png';
-    // 兜底：无星空时深空色
-    scene.background = new THREE.Color(0x02030a);
   }
 
-  /** 地球：先用海陆位图渲染 canvas 纹理（形状准确），异步替换为卫星贴图 */
+  // ---------- 地球：位图兜底 → 卫星贴图 + 昼夜混合 + 云层 ----------
   function buildEarth() {
     earthGroup = new THREE.Group();
     scene.add(earthGroup);
 
     const tex = makeLandmaskTexture();
-    earthMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(EARTH_R, 96, 96),
-      new THREE.MeshPhongMaterial({ map: tex, specular: new THREE.Color(0x111111), shininess: 8 })
-    );
+    const mat = new THREE.MeshPhongMaterial({
+      map: tex,
+      specular: new THREE.Color(0x1a2438),
+      shininess: 14,
+    });
+    earthMesh = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R, 96, 96), mat);
     earthGroup.add(earthMesh);
 
-    // 异步加载 Blue Marble 卫星贴图（写实升级）
+    // 昼夜混合：背阳面浮出城市灯光（onBeforeCompile 注入，uSunDir 与灯光一致）
+    const sunDir = new THREE.Vector3(3, 1.5, 2).normalize();
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uSunDir = { value: sunDir };
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform vec3 uSunDir;')
+        .replace('#include <emissivemap_fragment>',
+          `#include <emissivemap_fragment>
+           float dayNight = smoothstep(0.12, -0.25, dot(normalize(vNormal), normalize(uSunDir)));
+           totalEmissiveRadiance *= dayNight;`);
+    };
+
+    // 卫星贴图（写实）+ 法线
     const img = new Image();
     img.onload = () => {
       const sat = new THREE.Texture(img);
       sat.encoding = THREE.sRGBEncoding;
       applyTextureAlignment(sat);
-      earthMesh.material.map = sat;
-      earthMesh.material.needsUpdate = true;
+      mat.map = sat;
+      mat.needsUpdate = true;
       const bump = new Image();
       bump.onload = () => {
         const b = new THREE.Texture(bump);
-        earthMesh.material.bumpMap = b;
-        earthMesh.material.bumpScale = 0.06;
-        earthMesh.material.needsUpdate = true;
+        mat.bumpMap = b;
+        mat.bumpScale = 0.045;
+        mat.needsUpdate = true;
       };
       bump.src = 'assets/earth_bump.jpg';
+      if (state.onReady) state.onReady();
     };
     img.src = 'assets/earth.jpg';
+
+    // 夜间城市灯光贴图（本地内置）
+    const nightImg = new Image();
+    nightImg.onload = () => {
+      const n = new THREE.Texture(nightImg);
+      n.encoding = THREE.sRGBEncoding;
+      applyTextureAlignment(n);
+      mat.emissiveMap = n;
+      mat.emissive = new THREE.Color(0xffd9a0);
+      mat.emissiveIntensity = night.on ? 1.25 : 0;
+      mat.needsUpdate = true;
+    };
+    nightImg.src = 'assets/earth_night.jpg';
+
+    // 云层（本地有贴图则加载，无则跳过）
+    const cloudImg = new Image();
+    cloudImg.onload = () => {
+      const t = new THREE.Texture(cloudImg);
+      cloudMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(EARTH_R * 1.012, 96, 96),
+        new THREE.MeshPhongMaterial({ map: t, transparent: true, opacity: 0.38, depthWrite: false })
+      );
+      earthGroup.add(cloudMesh);
+    };
+    cloudImg.src = 'assets/earth_clouds.png';
+    cloudImg.onerror = () => { /* 无云层贴图，跳过 */ };
   }
 
-  /** 海陆位图 → CanvasTexture（调试/兜底纹理，形状与数据一致） */
+  /** 海陆位图 → CanvasTexture（兜底纹理） */
   function makeLandmaskTexture() {
     const W = 720, H = 360;
     const canvas = document.createElement('canvas');
@@ -1572,7 +1853,6 @@ APP.Render3D = (function () {
     return tex;
   }
 
-  /** 纹理对齐（经度/纬度方向修正，浏览器验证用） */
   function applyTextureAlignment(tex) {
     if (TEX_LON_OFFSET_DEG) {
       tex.offset.x = TEX_LON_OFFSET_DEG / 360;
@@ -1580,41 +1860,17 @@ APP.Render3D = (function () {
     }
   }
 
-  /** 双标记：起点（红）+ 对跖点（蓝） */
-  function buildMarkers() {
-    const mk = (color) => {
-      const g = new THREE.Group();
-      const dot = new THREE.Mesh(
-        new THREE.SphereGeometry(0.018, 16, 16),
-        new THREE.MeshBasicMaterial({ color })
-      );
-      const ring = new THREE.Mesh(
-        new THREE.RingGeometry(0.028, 0.036, 32),
-        new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
-      );
-      g.add(dot); g.add(ring);
-      ring.lookAt(0, 0, 0); // 环面朝向球心
-      g.userData.ring = ring;
-      g.userData.phase = Math.random() * Math.PI * 2;
-      g.visible = false;
-      earthGroup.add(g);
-      return g;
-    };
-    markerSource = mk(0xff4455);
-    markerAntipode = mk(0x33ccff);
-  }
-
   function buildLights() {
-    scene.add(new THREE.AmbientLight(0x404860, 0.7));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+    scene.add(new THREE.AmbientLight(0x33405e, 0.85));
+    const sun = new THREE.DirectionalLight(0xfff4e0, 1.55);
     sun.position.set(3, 1.5, 2);
     scene.add(sun);
   }
 
-  /** 大气辉光（Fresnel，BackSide） */
+  /** 大气辉光：渐变蓝→蓝紫（Fresnel） */
   function buildAtmosphere() {
     atmosphere = new THREE.Mesh(
-      new THREE.SphereGeometry(EARTH_R * 1.18, 64, 64),
+      new THREE.SphereGeometry(EARTH_R * 1.16, 64, 64),
       new THREE.ShaderMaterial({
         vertexShader: `
           varying vec3 vNormal;
@@ -1625,8 +1881,9 @@ APP.Render3D = (function () {
         fragmentShader: `
           varying vec3 vNormal;
           void main() {
-            float intensity = pow(0.62 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.2);
-            gl_FragColor = vec4(0.25, 0.55, 1.0, 1.0) * intensity;
+            float rim = pow(0.68 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.6);
+            vec3 col = mix(vec3(0.15, 0.42, 1.0), vec3(0.35, 0.55, 1.0), rim);
+            gl_FragColor = vec4(col, 1.0) * rim * 1.15;
           }`,
         blending: THREE.AdditiveBlending,
         side: THREE.BackSide,
@@ -1637,56 +1894,196 @@ APP.Render3D = (function () {
     scene.add(atmosphere);
   }
 
-  // ---------- 交互：拖拽旋转 / 滚轮缩放 / 触摸 ----------
+  // ---------- 点位系统：Me / 对跖点 / 城市节点 ----------
+  function makeGlowTexture() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0.0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.25, 'rgba(255,255,255,0.55)');
+    g.addColorStop(0.6, 'rgba(255,255,255,0.12)');
+    g.addColorStop(1.0, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(c);
+  }
+  const glowTex = makeGlowTexture();
+
+  function makeLabelSprite(text, colorCss) {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 72;
+    const ctx = c.getContext('2d');
+    ctx.font = '600 30px "PingFang SC", "Microsoft YaHei", sans-serif';
+    const w = Math.min(ctx.measureText(text).width + 36, 240);
+    const x0 = (256 - w) / 2;
+    ctx.fillStyle = 'rgba(8, 12, 24, 0.72)';
+    ctx.strokeStyle = colorCss;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x0, 10, w, 50, 25);
+    else {
+      ctx.moveTo(x0 + 25, 10);
+      ctx.arcTo(x0 + w, 10, x0 + w, 60, 25);
+      ctx.arcTo(x0 + w, 60, x0, 60, 25);
+      ctx.arcTo(x0, 60, x0, 10, 25);
+      ctx.arcTo(x0, 10, x0 + w, 10, 25);
+    }
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#eef2ff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 128, 36);
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+    sp.scale.set(0.30, 0.084, 1);
+    return sp;
+  }
+
+  function createPoint(p) {
+    const color = COLOR[p.type] || COLOR.city;
+    const g = new THREE.Group();
+    const pos = G().latLonToVec3(p.lat, p.lon);
+    g.position.set(pos.x, pos.y, pos.z);
+
+    const core = new THREE.Mesh(
+      new THREE.SphereGeometry(p.type === 'me' ? 0.013 : (p.type === 'antipode' ? 0.013 : 0.009), 16, 16),
+      new THREE.MeshBasicMaterial({ color })
+    );
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowTex, color, transparent: true, opacity: 0.85,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    }));
+    const glowBase = p.type === 'city' ? 0.075 : 0.11;
+    glow.scale.set(glowBase, glowBase, 1);
+    const label = makeLabelSprite(p.name, '#' + new THREE.Color(color).getHexString());
+    const up = new THREE.Vector3(pos.x, pos.y, pos.z).normalize();
+    label.position.copy(up.clone().multiplyScalar(0.075));
+    const hit = new THREE.Mesh(
+      new THREE.SphereGeometry(0.045, 8, 8),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    hit.userData.point = p;
+
+    g.add(core, glow, label, hit);
+    g.userData = { point: p, glow, label, glowBase, phase: Math.random() * Math.PI * 2 };
+    pointsGroup.add(g);
+    hitMeshes.push(hit);
+    return g;
+  }
+
+  function buildPoints() {
+    pointsGroup = new THREE.Group();
+    arcsGroup = new THREE.Group();
+    earthGroup.add(pointsGroup, arcsGroup);
+
+    mePointG = createPoint({ id: 'me', name: 'Me', lat: 39.9042, lon: 116.4074, type: 'me' });
+    antiPointG = createPoint({ id: 'antipode', name: 'Antipode', lat: -39.9042, lon: -63.5926, type: 'antipode' });
+    mePointG.visible = false;
+    antiPointG.visible = false;
+
+    // 城市节点：人口 top N
+    const cities = D().topCities(CITY_COUNT);
+    for (const c of cities) {
+      createPoint({ id: c.name, name: c.name, lat: c.lat, lon: c.lon, type: 'city' });
+    }
+    if (state.onNodes) state.onNodes(hitMeshes.length);
+  }
+
+  // ---------- 对跖链路：Me → 对跖点 流光弧线 ----------
+  function makeArcCurve(a, b) {
+    const v1 = G().latLonToVec3(a.lat, a.lon);
+    const v2 = G().latLonToVec3(b.lat, b.lon);
+    const va = new THREE.Vector3(v1.x, v1.y, v1.z);
+    const vb = new THREE.Vector3(v2.x, v2.y, v2.z);
+    const angle = va.angleTo(vb);
+    const alt = EARTH_R * (0.06 + angle * 0.22);
+    const mid = va.clone().add(vb).multiplyScalar(0.5).normalize().multiplyScalar(EARTH_R + alt);
+    const c1 = va.clone().lerp(mid, 0.55).normalize().multiplyScalar(EARTH_R + alt * 0.72);
+    const c2 = vb.clone().lerp(mid, 0.55).normalize().multiplyScalar(EARTH_R + alt * 0.72);
+    return new THREE.CubicBezierCurve3(va, c1, c2, vb);
+  }
+
+  function buildLink() {
+    arcMatLink = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uColorA: { value: new THREE.Color(COLOR.me) },
+        uColorB: { value: new THREE.Color(COLOR.antipode) },
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }`,
+      fragmentShader: `
+        varying vec2 vUv;
+        uniform float uTime;
+        uniform vec3 uColorA, uColorB;
+        void main() {
+          vec3 base = mix(uColorA, uColorB, vUv.x);
+          float f = fract(vUv.x - uTime * 0.14);
+          float pulse = smoothstep(0.0, 0.05, f) * smoothstep(0.30, 0.05, f);
+          float glow = 0.34 + pulse * 0.95;
+          gl_FragColor = vec4(base * glow, glow);
+        }`,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    arcLink = new THREE.Mesh(
+      new THREE.TubeGeometry(makeArcCurve({ lat: 39.9042, lon: 116.4074 }, { lat: -39.9042, lon: -63.5926 }), 72, 0.0022, 8, false),
+      arcMatLink
+    );
+    arcLink.visible = false;
+    arcsGroup.add(arcLink);
+  }
+
+  // ---------- 交互 ----------
   function bindEvents(container) {
     const el = renderer.domElement;
-    let dragging = false, lastX = 0, lastY = 0;
-    let pinchDist = 0;
+    let dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+    const touches = new Map();
 
     el.addEventListener('pointerdown', (e) => {
-      dragging = true;
-      lastX = e.clientX; lastY = e.clientY;
+      dragging = true; lastX = e.clientX; lastY = e.clientY;
       el.setPointerCapture(e.pointerId);
+      idleTimer = 0;
     });
     el.addEventListener('pointermove', (e) => {
-      if (dragging && e.pointerType === 'mouse') {
-        const dx = e.clientX - lastX, dy = e.clientY - lastY;
-        lastX = e.clientX; lastY = e.clientY;
-        target.theta -= dx * 0.005;
-        target.phi = clamp(target.phi - dy * 0.005, 0.12, Math.PI - 0.12);
-        autoRotate.on = false;
-      }
-      // 记录鼠标位置供点选
-      ray.x = (e.clientX / container.clientWidth) * 2 - 1;
-      ray.y = -(e.clientY / container.clientHeight) * 2 + 1;
+      updateHover(e.clientX, e.clientY);
+      if (!dragging || e.pointerType !== 'mouse') return;
+      target.theta -= (e.clientX - lastX) * 0.0045;
+      target.phi = clamp(target.phi - (e.clientY - lastY) * 0.0045, 0.15, Math.PI - 0.15);
+      lastX = e.clientX; lastY = e.clientY;
+      idleTimer = 0;
     });
-    const onUp = () => { dragging = false; };
-    el.addEventListener('pointerup', onUp);
-    el.addEventListener('pointercancel', onUp);
-
-    // 点击拾取（区分拖拽：位移小才算点击）
-    let downPos = null;
-    el.addEventListener('pointerdown', (e) => { downPos = [e.clientX, e.clientY]; });
-    el.addEventListener('pointerup', (e) => {
-      if (downPos && Math.hypot(e.clientX - downPos[0], e.clientY - downPos[1]) < 5) {
-        pickAt(e.clientX, e.clientY);
+    const onUp = (e) => {
+      dragging = false;
+      if (e && downPos && Math.hypot(e.clientX - downPos[0], e.clientY - downPos[1]) < 5) {
+        handleClick(e.clientX, e.clientY);
       }
       downPos = null;
-    });
+    };
+    let downPos = null;
+    el.addEventListener('pointerdown', (e) => { downPos = [e.clientX, e.clientY]; });
+    el.addEventListener('pointerup', onUp);
+    el.addEventListener('pointercancel', () => { dragging = false; downPos = null; });
 
     el.addEventListener('wheel', (e) => {
       e.preventDefault();
-      target.radius = clamp(target.radius * (e.deltaY > 0 ? 1.08 : 0.92), CAM_MIN_R, CAM_MAX_R);
+      target.radius = clamp(target.radius * (e.deltaY > 0 ? 1.07 : 0.93), CAM_MIN_R, CAM_MAX_R);
     }, { passive: false });
 
-    // 触摸：单指旋转 / 双指缩放
-    let touches = new Map();
     el.addEventListener('touchstart', (e) => {
       for (const t of e.changedTouches) touches.set(t.identifier, [t.clientX, t.clientY]);
       if (touches.size === 2) {
         const [a, b] = [...touches.values()];
         pinchDist = Math.hypot(a[0] - b[0], a[1] - b[1]);
       }
+      idleTimer = 0;
     }, { passive: true });
     el.addEventListener('touchmove', (e) => {
       e.preventDefault();
@@ -1699,11 +2096,11 @@ APP.Render3D = (function () {
         const prev = touches.get(t.identifier);
         if (prev) {
           target.theta -= (t.clientX - prev[0]) * 0.005;
-          target.phi = clamp(target.phi - (t.clientY - prev[1]) * 0.005, 0.12, Math.PI - 0.12);
-          autoRotate.on = false;
+          target.phi = clamp(target.phi - (t.clientY - prev[1]) * 0.005, 0.15, Math.PI - 0.15);
         }
         touches.set(t.identifier, [t.clientX, t.clientY]);
       }
+      idleTimer = 0;
     }, { passive: false });
     el.addEventListener('touchend', (e) => {
       for (const t of e.changedTouches) touches.delete(t.identifier);
@@ -1711,25 +2108,48 @@ APP.Render3D = (function () {
     }, { passive: true });
   }
 
-  /** 屏幕坐标拾取地球表面 → (lat, lon) */
-  function pickAt(clientX, clientY) {
+  function setRay(clientX, clientY) {
     const rect = renderer.domElement.getBoundingClientRect();
     const ndcX = ((clientX - rect.left) / rect.width) * 2 - 1;
     const ndcY = -((clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), camera);
-    const hits = raycaster.intersectObject(earthMesh, false);
-    if (!hits.length) return;
-    const local = earthMesh.worldToLocal(hits[0].point.clone());
+  }
+
+  /** 悬浮高亮 + tip（节流在事件频率内足够） */
+  function updateHover(x, y) {
+    setRay(x, y);
+    const hits = raycaster.intersectObjects(hitMeshes, false);
+    const p = hits.length ? hits[0].object.userData.point : null;
+    if (p !== hoveredPoint) {
+      hoveredPoint = p;
+      renderer.domElement.style.cursor = p ? 'pointer' : '';
+      if (state.onHover) state.onHover(p);
+    }
+  }
+
+  /** 点击：城市节点 → 定位到该城市；地表 → 重新定位 */
+  function handleClick(x, y) {
+    setRay(x, y);
+    const hitP = raycaster.intersectObjects(hitMeshes, false);
+    if (hitP.length) {
+      const p = hitP[0].object.userData.point;
+      if (p.type === 'city' && state.onPick) state.onPick(p.lat, p.lon);
+      return;
+    }
+    const hit = raycaster.intersectObject(earthMesh, false);
+    if (!hit.length) return;
+    const local = earthMesh.worldToLocal(hit[0].point.clone());
     local.normalize();
     const ll = G().vec3ToLatLon(local);
     if (state.onPick) state.onPick(ll.lat, ll.lon);
   }
 
-  /** 平滑相机跟随目标（动画接管时交给 cameraDriver） */
+  // ---------- 相机（阻尼 + 静止恢复自转） ----------
   function updateCamera(dt) {
     if (cameraDriver) { cameraDriver(dt); return; }
-    if (autoRotate.on) target.theta += autoRotate.speed * dt;
-    const k = 1 - Math.pow(0.001, dt); // 平滑系数
+    idleTimer += dt;
+    if (autoRotate.on && idleTimer > SPIN_IDLE) target.theta += autoRotate.speed * dt;
+    const k = 1 - Math.pow(0.0001, dt);
     cam.theta += (target.theta - cam.theta) * k;
     cam.phi += (target.phi - cam.phi) * k;
     cam.radius += (target.radius - cam.radius) * k;
@@ -1742,28 +2162,29 @@ APP.Render3D = (function () {
     camera.lookAt(0, 0, 0);
   }
 
-  /** 标记呼吸动画 */
-  function pulseMarkers(time) {
-    for (const m of [markerSource, markerAntipode]) {
-      if (!m.visible) continue;
-      m.userData.phase += 0.04;
-      const s = 1 + Math.sin(m.userData.phase) * 0.25;
-      m.userData.ring.scale.set(s, s, s);
-      m.userData.ring.material.opacity = 0.55 + Math.sin(m.userData.phase) * 0.35;
-    }
-  }
-
+  // ---------- 动画帧 ----------
   function animate() {
     requestAnimationFrame(animate);
     const dt = Math.min(clock.getDelta(), 0.05);
+    const t = clock.elapsedTime;
     updateCamera(dt);
-    if (autoRotate.on) earthGroup.rotation.y += autoRotate.speed * dt;
-    pulseMarkers(clock.elapsedTime);
+    if (autoRotate.on && !cameraDriver) earthGroup.rotation.y += autoRotate.speed * dt;
+    if (cloudMesh) cloudMesh.rotation.y += dt * 0.008;
+    if (arcMatLink) arcMatLink.uniforms.uTime.value = t;
+
+    // 点位呼吸 + hover 放大
+    for (const g of pointsGroup.children) {
+      if (!g.visible) continue;
+      const u = g.userData;
+      const hl = hoveredPoint && hoveredPoint.id === u.point.id ? 1.45 : 1.0;
+      const s = u.glowBase * (1 + Math.sin(t * 2.2 + u.phase) * 0.14) * hl;
+      u.glow.scale.set(s, s, 1);
+      u.glow.material.opacity = hl > 1 ? 1.0 : 0.85;
+    }
     renderer.render(scene, camera);
   }
 
   // ---------- 对外 API ----------
-  /** WebGL 可用性探测（降级开关） */
   function detectWebGL() {
     try {
       const c = document.createElement('canvas');
@@ -1780,10 +2201,6 @@ APP.Render3D = (function () {
     renderer.setSize(w, h);
   }
 
-  /**
-   * 定位：更新双标记并可选把相机转向该点
-   * opts.orient: 是否旋转视角朝向该点（默认 true）
-   */
   function setLocation(lat, lon, opts) {
     const o = opts || {};
     const a = { lat, lon };
@@ -1791,45 +2208,58 @@ APP.Render3D = (function () {
 
     const va = G().latLonToVec3(a.lat, a.lon);
     const vb = G().latLonToVec3(b.lat, b.lon);
-    markerSource.position.set(va.x, va.y, va.z);
-    markerAntipode.position.set(vb.x, vb.y, vb.z);
-    markerSource.visible = true;
-    markerAntipode.visible = true;
-    markerSource.userData.ring.lookAt(0, 0, 0);
-    markerAntipode.userData.ring.lookAt(0, 0, 0);
+    mePointG.position.set(va.x, va.y, va.z);
+    antiPointG.position.set(vb.x, vb.y, vb.z);
+    mePointG.visible = true;
+    antiPointG.visible = true;
+    mePointG.userData.point = { ...mePointG.userData.point, lat, lon };
+    antiPointG.userData.point = { ...antiPointG.userData.point, lat: b.lat, lon: b.lon };
+
+    // 对跖链路弧线随定位重建
+    if (arcLink && arcLink.geometry) arcLink.geometry.dispose();
+    arcLink.geometry = new THREE.TubeGeometry(makeArcCurve(a, b), 72, 0.0022, 8, false);
+    arcLink.visible = arcsOn.on;
 
     if (o.orient !== false) {
-      // 相机移动到起点所在方向（保持当前距离）
       const dir = new THREE.Vector3(va.x, va.y, va.z);
       target.phi = Math.acos(Math.max(-1, Math.min(1, dir.y)));
       target.theta = Math.atan2(dir.z, dir.x);
       cam.theta = target.theta;
       cam.phi = target.phi;
       cam.radius = target.radius;
-      autoRotate.on = false;
+      idleTimer = 0;
     }
     state.hasLocation = true;
     if (state.onLocate) state.onLocate(a, b);
   }
 
-  /** 动画期间禁用/恢复自转 */
   function setAutoRotate(v) { autoRotate.on = !!v; }
 
-  // ---------- 动画接管钩子（AnimModule 专用，方案书 §4.3） ----------
-  /** 暴露场景内部对象（只读使用） */
+  // HUD 开关（dock / switches）
+  function setNight(v) {
+    night.on = !!v;
+    const mat = earthMesh.material;
+    if (mat && mat.emissiveMap) mat.emissiveIntensity = night.on ? 1.25 : 0;
+  }
+  function setArcsVisible(v) {
+    arcsOn.on = !!v;
+    if (arcLink) arcLink.visible = v && state.hasLocation;
+  }
+  function setLabelsVisible(v) {
+    labelsOn.on = !!v;
+    for (const g of pointsGroup.children) g.userData.label.visible = v;
+  }
+
+  // ---------- 动画接管钩子（AnimModule 专用） ----------
   function getCtx() {
     return { scene, camera, earthGroup, earthMesh, atmosphere, EARTH_R };
   }
-  /** 注入/移除相机驱动：fn(dt) 每帧直接控制 camera；传 null 交还轨道相机 */
   function setCameraDriver(fn) { cameraDriver = fn || null; }
-  /** 地球（含标记）与大气整体显隐 —— 穿心隧道段使用 */
   function setEarthVisible(v) {
     earthGroup.visible = !!v;
     atmosphere.visible = !!v;
   }
-  /** 设置/清除雾效（隧道氛围），传 null 清除 */
   function setFog(fog) { scene.fog = fog || null; }
-  /** 动画结束后把轨道相机参数同步到当前 camera 位姿，避免交还时跳变 */
   function syncOrbitFromCamera() {
     const p = camera.position;
     const r = Math.max(p.length(), 1e-6);
@@ -1839,7 +2269,8 @@ APP.Render3D = (function () {
   }
 
   return {
-    init, setLocation, pickAt, resize, setAutoRotate, detectWebGL, state,
+    init, setLocation, pickAt: handleClick, resize, setAutoRotate, detectWebGL, state,
+    setNight, setArcsVisible, setLabelsVisible,
     getCtx, setCameraDriver, setEarthVisible, setFog, syncOrbitFromCamera,
   };
 
@@ -2616,8 +3047,8 @@ APP.UIModule = (function () {
   <!-- inline: main.js -->
 <script>
 /**
- * main —— 应用装配入口
- * 顺序：three.min.js → leaflet.js → data.js → GeoModule → DataModule → LocationModule → Render3D → Render2D → UIModule → main
+ * main —— 应用装配入口（HUD 指挥台 + 穿心动画）
+ * 顺序：three.min.js → leaflet.js → data.js → GeoModule → DataModule → LocationModule → Render3D → Render2D → AnimModule → UIModule → main
  */
 (function () {
   'use strict';
@@ -2628,41 +3059,77 @@ APP.UIModule = (function () {
   const dataInfo = APP.DataModule.init(window.APP_DATA);
   console.log(`[antipode] 数据就绪：位图 ${dataInfo.landBytes} 字节，城市 ${dataInfo.cities} 条`);
 
-  // ---------- 渲染器选择：WebGL 优先，失败降级 2D ----------
+  // ---------- 渲染器：WebGL 优先，失败强制 2D ----------
   const container = document.getElementById('gl');
-  let renderer;
-  if (APP.Render3D.detectWebGL()) {
+  const webglOK = APP.Render3D.detectWebGL();
+  let renderer = null;
+  let render2dInit = false;
+  let mode = '3d';
+
+  if (webglOK) {
     renderer = APP.Render3D;
     APP.Render3D.init(container);
   } else {
-    renderer = APP.Render2D;
-    APP.Render2D.init(container);
+    mode = '2d';
+    initRender2D();
     document.getElementById('degraded-banner').classList.add('show');
+    document.getElementById('mode-3d').disabled = true;
     console.warn('[antipode] WebGL 不可用，已降级为 2D 地图模式');
   }
 
-  // 动画进行中收到新定位 → 立即中断（方案书 §5.3：动画不阻塞交互）
-  const interruptAnim = () => {
-    if (APP.AnimModule && APP.AnimModule.isActive()) APP.AnimModule.abort();
-  };
-
-  // 点选 → 定位（不转向视角）
-  renderer.state.onPick = (lat, lon) => {
-    interruptAnim();
-    renderer.setLocation(lat, lon, { orient: false });
-  };
-
-  // 定位统一入口（搜索/坐标/我的位置）→ 转向视角
-  APP.UIModule.bind(renderer.state, {
-    onLocate: (lat, lon, label) => {
+  function initRender2D() {
+    if (render2dInit) return;
+    render2dInit = true;
+    APP.Render2D.init(container);
+    renderer = APP.Render2D;
+    APP.Render2D.state.onPick = (lat, lon) => {
       interruptAnim();
-      window.__lastPlace = label || null;
-      renderer.setLocation(lat, lon, { orient: true });
-      remember(lat, lon);
-    },
+      APP.Render2D.setLocation(lat, lon, { orient: false });
+    };
+    APP.Render2D.state.onLocate = (a, b) => {
+      window.__currentPos = a;
+      if (APP.UIModule.update) APP.UIModule.update(a, b);
+    };
+  }
+
+  function setMode(m) {
+    if (m === '3d' && !webglOK) return;
+    if (m === '2d') initRender2D();
+    mode = m;
+    document.getElementById('mode-3d').classList.toggle('active', m === '3d');
+    document.getElementById('mode-2d').classList.toggle('active', m === '2d');
+    container.style.display = m === '3d' ? '' : 'none';
+    if (m === '2d') {
+      setTimeout(() => {
+        const p = window.__currentPos || start;
+        APP.Render2D.setLocation(p.lat, p.lon, { orient: true });
+      }, 60);
+    }
+  }
+
+  // 动画进行中收到新定位 → 立即中断（方案书 §5.3：动画不阻塞交互）
+  function interruptAnim() {
+    if (APP.AnimModule && APP.AnimModule.isActive()) APP.AnimModule.abort();
+  }
+
+  // ---------- 定位统一入口 ----------
+  function setCurrent(lat, lon, label, opts) {
+    interruptAnim();
+    window.__lastPlace = label || null;
+    if (renderer) renderer.setLocation(lat, lon, opts || { orient: true });
+    window.__currentPos = { lat, lon };
+    remember(lat, lon);
+  }
+
+  if (renderer) {
+    renderer.state.onPick = (lat, lon) => setCurrent(lat, lon, null, { orient: false });
+  }
+
+  APP.UIModule.bind(renderer ? renderer.state : null, {
+    onLocate: (lat, lon, label) => setCurrent(lat, lon, label, { orient: true }),
   });
 
-  // ---------- 初始位置：URL 参数 > localStorage > 默认北京 ----------
+  // ---------- 初始位置：URL > localStorage > 北京 ----------
   const params = new URLSearchParams(location.search);
   const qLat = parseFloat(params.get('lat'));
   const qLon = parseFloat(params.get('lon'));
@@ -2670,20 +3137,23 @@ APP.UIModule = (function () {
     && qLat >= -90 && qLat <= 90 && qLon >= -180 && qLon <= 180;
 
   let start = null;
-  if (hasQuery) {
-    start = { lat: qLat, lon: qLon };
-    console.log('[antipode] 初始定位：来自 URL 参数');
-  } else {
+  if (hasQuery) start = { lat: qLat, lon: qLon };
+  else {
     try {
       const saved = JSON.parse(localStorage.getItem(LS_KEY));
       if (saved && isFinite(saved.lat) && isFinite(saved.lon)) start = saved;
-    } catch (e) { /* localStorage 不可用 → 默认 */ }
-    if (!start) { start = DEFAULT_POS; console.log('[antipode] 初始定位：默认北京'); }
-    else console.log('[antipode] 初始定位：来自上次记录');
+    } catch (e) { /* 忽略 */ }
+    if (!start) start = DEFAULT_POS;
   }
 
-  renderer.setLocation(start.lat, start.lon, { orient: true });
-  remember(start.lat, start.lon);
+  if (renderer) renderer.setLocation(start.lat, start.lon, { orient: true });
+  window.__currentPos = start;
+
+  function remember(lat, lon) {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify({ lat, lon, t: Date.now() }));
+    } catch (e) { /* 忽略 */ }
+  }
 
   // ---------- 穿心动画（F08/F13，仅 3D 模式；2D 降级下置灰） ----------
   const animBtn = document.getElementById('anim-btn');
@@ -2698,19 +3168,124 @@ APP.UIModule = (function () {
     animBtn.textContent = '🚀 穿心动画（2D 模式不可用）';
   }
 
-  // ---------- 位置记忆 ----------
-  function remember(lat, lon) {
-    try {
-      localStorage.setItem(LS_KEY, JSON.stringify({ lat, lon, t: Date.now() }));
-    } catch (e) { /* 隐私模式等：静默 */ }
+  // ---------- HUD：3D/2D 切换 ----------
+  document.getElementById('mode-3d').addEventListener('click', () => setMode('3d'));
+  document.getElementById('mode-2d').addEventListener('click', () => setMode('2d'));
+
+  // ---------- HUD：dock ----------
+  let spinState = true;
+  document.getElementById('btn-spin').addEventListener('click', () => {
+    if (!APP.Render3D) return;
+    spinState = !spinState;
+    APP.Render3D.setAutoRotate(spinState);
+    document.getElementById('btn-spin').classList.toggle('on', spinState);
+  });
+  let arcsState = true;
+  document.getElementById('btn-arcs').addEventListener('click', () => {
+    if (!APP.Render3D) return;
+    arcsState = !arcsState;
+    APP.Render3D.setArcsVisible(arcsState);
+    document.getElementById('btn-arcs').classList.toggle('on', arcsState);
+  });
+  let labelsState = true;
+  document.getElementById('btn-label').addEventListener('click', () => {
+    if (!APP.Render3D) return;
+    labelsState = !labelsState;
+    APP.Render3D.setLabelsVisible(labelsState);
+    document.getElementById('btn-label').classList.toggle('on', labelsState);
+  });
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    if (!APP.Render3D) return;
+    const p = window.__currentPos || start;
+    APP.Render3D.setLocation(p.lat, p.lon, { orient: true });
+  });
+  document.getElementById('btn-full').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  });
+
+  // ---------- HUD：开关 ----------
+  let nightState = true;
+  document.getElementById('sw-night').addEventListener('click', function () {
+    if (!APP.Render3D) return;
+    nightState = !nightState;
+    this.classList.toggle('on', nightState);
+    APP.Render3D.setNight(nightState);
+  });
+  document.getElementById('sw-atmo').addEventListener('click', function () {
+    if (!APP.Render3D || !APP.Render3D.getCtx) return;
+    const on = !this.classList.contains('on');
+    this.classList.toggle('on', on);
+    APP.Render3D.getCtx().atmosphere.visible = on;
+  });
+
+  // ---------- HUD：状态芯片（时钟 + 节点数） ----------
+  setInterval(() => {
+    const el = document.getElementById('clock');
+    if (el) el.textContent = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+  }, 1000);
+  if (renderer && renderer.state) {
+    renderer.state.onNodes = (n) => {
+      const el = document.getElementById('node-count');
+      if (el) el.textContent = String(n).padStart(2, '0');
+    };
   }
 
-  // ---------- 分享链接（分享当前起点，对方打开即见对跖点） ----------
+  // ---------- HUD：悬浮信息卡 ----------
+  let mouseX = 0, mouseY = 0;
+  window.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    const tip = document.getElementById('tip');
+    if (tip && tip.style.display === 'block') {
+      tip.style.left = (e.clientX + 16) + 'px';
+      tip.style.top = (e.clientY + 12) + 'px';
+    }
+  });
+  if (renderer && renderer.state) {
+    renderer.state.onHover = (p) => {
+      const tip = document.getElementById('tip');
+      if (!tip) return;
+      if (p) {
+        const name = p.type === 'me' ? 'Me · 当前位置'
+          : p.type === 'antipode' ? '对跖点 · 地心正对面' : p.name;
+        tip.innerHTML = `<div class="t-name">${escapeHtml(name)}</div>
+          <div class="t-coord">${p.lat.toFixed(4)}°, ${p.lon.toFixed(4)}°</div>`;
+        tip.style.display = 'block';
+        tip.style.left = (mouseX + 16) + 'px';
+        tip.style.top = (mouseY + 12) + 'px';
+      } else {
+        tip.style.display = 'none';
+      }
+    };
+  }
+
+  // ---------- 加载遮罩：纹理就绪或 4s 超时兜底 ----------
+  const loader = document.getElementById('loader');
+  let loaderDone = false;
+  const hideLoader = () => {
+    if (loaderDone) return;
+    loaderDone = true;
+    if (loader) loader.classList.add('hide');
+  };
+  if (renderer && renderer.state) renderer.state.onReady = hideLoader;
+  setTimeout(hideLoader, 4000);
+
+  // ---------- 分享链接 ----------
   APP.UIModule.onShare = () => {
     const p = window.__currentPos || start;
-    const base = location.href.split('?')[0]; // 兼容 file://
+    const base = location.href.split('?')[0];
     return `${base}?lat=${p.lat.toFixed(4)}&lon=${p.lon.toFixed(4)}`;
   };
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  // 底部提示 6 秒后淡出
+  setTimeout(() => {
+    const h = document.getElementById('hint');
+    if (h) h.style.opacity = '0';
+  }, 6000);
 })();
 
 </script>

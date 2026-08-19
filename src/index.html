@@ -5,61 +5,117 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>对跖点 · Antipode —— 从这里，穿过地心到对面</title>
   <style>
+    /* ================= 设计变量（融合「对跖点指挥台」：深蓝黑 / 橙金 / 蓝紫 / 青蓝） ================= */
     :root {
-      --panel-bg: rgba(10, 14, 26, 0.82);
-      --panel-border: rgba(120, 160, 255, 0.18);
-      --text: #dfe7ff;
-      --text-dim: #8fa0c8;
-      --accent: #33ccff;
-      --red: #ff4455;
+      --bg: #020409;
+      --panel: rgba(9, 13, 26, 0.72);
+      --panel-border: rgba(110, 150, 255, 0.16);
+      --text: #e6ecff;
+      --text-dim: #7f8db3;
+      --gold: #ffb054;        /* 橙金：Me / 起点 */
+      --violet: #9b8cff;      /* 蓝紫：城市节点 */
+      --cyan: #4fd2ff;        /* 青蓝：对跖点 / 强调 */
+      --hairline: rgba(255, 255, 255, 0.07);
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { height: 100%; overflow: hidden; background: #02030a; color: var(--text); font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+    html, body {
+      height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
 
     #gl { position: fixed; inset: 0; cursor: grab; }
     #gl:active { cursor: grabbing; }
 
-    /* 信息面板 */
-    #panel {
-      position: fixed;
-      top: 16px; left: 16px;
-      width: 330px; max-width: calc(100vw - 32px);
-      max-height: calc(100vh - 32px);
-      overflow-y: auto;
-      background: var(--panel-bg);
+    /* ================= 通用 HUD 面板质感 ================= */
+    .hud {
+      position: fixed; z-index: 10;
+      background: var(--panel);
       border: 1px solid var(--panel-border);
-      border-radius: 14px;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      padding: 16px 18px;
-      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
-      z-index: 10;
+      border-radius: 12px;
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+
+    /* ---------- 顶栏：品牌 + 3D/2D 切换（左上） ---------- */
+    #topbar {
+      top: 18px; left: 18px;
+      display: flex; align-items: center; gap: 14px;
+      padding: 10px 14px;
+    }
+    #brand { line-height: 1.2; user-select: none; }
+    #brand .zh { font-size: 14px; font-weight: 700; letter-spacing: 2px; }
+    #brand .en { font-size: 9px; color: var(--text-dim); letter-spacing: 3px; }
+    .seg {
+      display: flex; padding: 3px; gap: 3px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+    }
+    .seg button {
+      border: none; background: transparent; color: var(--text-dim);
+      font-size: 12px; font-weight: 600; letter-spacing: 1px;
+      padding: 5px 16px; border-radius: 999px; cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .seg button.active {
+      background: linear-gradient(135deg, rgba(79,210,255,0.22), rgba(155,140,255,0.22));
+      color: #fff;
+      box-shadow: 0 0 12px rgba(79,210,255,0.25), inset 0 0 0 1px rgba(120,180,255,0.35);
+    }
+    .seg button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* ---------- 右上：状态芯片 ---------- */
+    #status {
+      top: 18px; right: 18px;
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 16px;
+      font-family: Consolas, Menlo, monospace;
+      font-size: 11px; color: var(--text-dim); letter-spacing: 1px;
+      user-select: none;
+    }
+    #status .live {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #3ddc84; box-shadow: 0 0 8px #3ddc84;
+      animation: blink 2.4s ease-in-out infinite;
+    }
+    @keyframes blink { 50% { opacity: 0.35; } }
+    #status b { color: var(--text); font-weight: 600; }
+
+    /* ---------- 信息面板（左侧，HUD 质感） ---------- */
+    #panel {
+      top: 76px; left: 18px;
+      width: 320px; max-width: calc(100vw - 36px);
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding: 14px 16px;
       font-size: 13px;
       line-height: 1.55;
     }
     #panel::-webkit-scrollbar { width: 4px; }
     #panel::-webkit-scrollbar-thumb { background: rgba(120,160,255,0.25); border-radius: 2px; }
 
-    #title { font-size: 17px; font-weight: 700; letter-spacing: 1px; margin-bottom: 2px; }
-    #title .en { font-size: 11px; color: var(--text-dim); font-weight: 400; letter-spacing: 2px; }
-    #subtitle { font-size: 11px; color: var(--text-dim); margin: 6px 0 12px; border-bottom: 1px solid var(--panel-border); padding-bottom: 10px; }
+    #subtitle { font-size: 11px; color: var(--text-dim); margin: 6px 0 12px; border-bottom: 1px solid var(--hairline); padding-bottom: 10px; }
 
     .section { margin-bottom: 12px; }
-    .section-title { font-size: 11px; color: var(--text-dim); letter-spacing: 2px; margin-bottom: 6px; }
+    .section-title { font-size: 10px; color: var(--text-dim); letter-spacing: 2px; margin-bottom: 6px; font-weight: 600; }
 
-    .coord { background: rgba(255, 255, 255, 0.04); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.06); }
+    .coord { background: rgba(255, 255, 255, 0.04); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; border: 1px solid var(--hairline); }
     .coord-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 8px currentColor; background: currentColor; }
     .coord-label { font-weight: 600; }
     .coord-land { margin-left: auto; font-size: 11px; padding: 1px 8px; border-radius: 999px; }
     .coord-land.land { background: rgba(64, 200, 110, 0.15); color: #54e07e; }
-    .coord-land.sea { background: rgba(51, 204, 255, 0.15); color: var(--accent); }
+    .coord-land.sea { background: rgba(79, 210, 255, 0.15); color: var(--cyan); }
+    .coord-place { font-size: 11px; color: #a9c4ff; margin-bottom: 4px; }
     .coord-val { font-family: "Consolas", "Menlo", monospace; font-size: 15px; letter-spacing: 0.5px; }
     .coord-dms { font-family: "Consolas", "Menlo", monospace; font-size: 12px; color: var(--text-dim); }
     .coord-near { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
 
     #stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .stat { background: rgba(255,255,255,0.04); border-radius: 10px; padding: 8px 10px; border: 1px solid rgba(255,255,255,0.06); }
+    .stat { background: rgba(255,255,255,0.04); border-radius: 10px; padding: 8px 10px; border: 1px solid var(--hairline); }
     .stat-k { display: block; font-size: 10px; color: var(--text-dim); letter-spacing: 1px; }
     .stat-v { font-size: 13px; font-weight: 600; color: #cfe4ff; }
 
@@ -68,7 +124,7 @@
     .input {
       width: 100%;
       background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(120,160,255,0.2);
+      border: 1px solid rgba(110,150,255,0.22);
       border-radius: 8px;
       color: var(--text);
       padding: 8px 10px;
@@ -76,11 +132,11 @@
       outline: none;
       transition: border-color 0.2s;
     }
-    .input:focus { border-color: rgba(51,204,255,0.6); }
-    .input::placeholder { color: rgba(143,160,200,0.7); }
+    .input:focus { border-color: rgba(79,210,255,0.6); }
+    .input::placeholder { color: rgba(127,141,179,0.7); }
     #search-list {
       position: absolute; top: 100%; left: 0; right: 0;
-      background: rgba(14, 19, 34, 0.97);
+      background: rgba(9, 13, 26, 0.97);
       border: 1px solid var(--panel-border);
       border-radius: 8px;
       margin-top: 4px;
@@ -89,24 +145,24 @@
       z-index: 20;
     }
     #search-list.show { display: block; }
-    .candidate { padding: 8px 10px; cursor: pointer; font-size: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .candidate { padding: 8px 10px; cursor: pointer; font-size: 12px; border-bottom: 1px solid var(--hairline); }
     .candidate:last-child { border-bottom: none; }
-    .candidate:hover { background: rgba(51,204,255,0.1); }
+    .candidate:hover { background: rgba(79,210,255,0.1); }
     .candidate.empty { color: var(--text-dim); cursor: default; }
     .candidate .c-sub { display: block; color: var(--text-dim); font-size: 10px; margin-top: 2px; }
     .btn-row { display: flex; gap: 8px; margin: 8px 0; }
     .btn {
       flex: 1;
-      background: rgba(51,204,255,0.12);
-      border: 1px solid rgba(51,204,255,0.35);
-      color: var(--accent);
+      background: rgba(79,210,255,0.12);
+      border: 1px solid rgba(79,210,255,0.35);
+      color: var(--cyan);
       border-radius: 8px;
       padding: 8px 10px;
       font-size: 12px;
       cursor: pointer;
       transition: background 0.2s;
     }
-    .btn:hover { background: rgba(51,204,255,0.22); }
+    .btn:hover { background: rgba(79,210,255,0.22); }
     .btn:disabled { opacity: 0.5; cursor: wait; }
     #locate-error {
       display: none;
@@ -124,7 +180,7 @@
     #degraded-banner {
       display: none;
       position: fixed;
-      top: 12px; left: 50%; transform: translateX(-50%);
+      top: 70px; left: 50%; transform: translateX(-50%);
       background: rgba(255, 170, 40, 0.15);
       border: 1px solid rgba(255, 170, 40, 0.4);
       color: #ffc46a;
@@ -152,19 +208,113 @@
     #facts .fact { padding: 4px 0; }
     #facts .fact b { color: #a9c4ff; font-weight: 600; }
 
-    /* 底部提示 */
-    #hint {
-      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
-      font-size: 11px; color: rgba(223, 231, 255, 0.55);
-      background: rgba(10, 14, 26, 0.6);
-      border: 1px solid rgba(120,160,255,0.12);
-      padding: 6px 16px; border-radius: 999px;
-      backdrop-filter: blur(8px);
-      z-index: 10;
-      white-space: nowrap;
+    /* ---------- 左下：图例 ---------- */
+    #legend {
+      left: 18px; bottom: 18px;
+      padding: 12px 16px 13px;
+      font-size: 11px;
+      min-width: 168px;
+      user-select: none;
     }
+    #legend h4 {
+      font-size: 10px; font-weight: 600; color: var(--text-dim);
+      letter-spacing: 3px; margin-bottom: 9px;
+    }
+    .lg-row { display: flex; align-items: center; gap: 9px; padding: 3.5px 0; color: #c3cdec; }
+    .lg-dot { width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 7px currentColor; background: currentColor; }
+    .lg-line { width: 22px; height: 0; border-top: 2px solid; border-radius: 2px; }
+    .lg-line.flow { border-image: linear-gradient(90deg, var(--gold), var(--cyan)) 1; box-shadow: 0 0 6px rgba(255,176,84,0.5); }
 
-    /* 穿心动画：闪光 / 暗角 / HUD */
+    /* ---------- 底部中：圆形 dock ---------- */
+    #dock {
+      left: 50%; bottom: 18px; transform: translateX(-50%);
+      display: flex; gap: 10px; padding: 9px 12px; border-radius: 999px;
+    }
+    .dock-btn {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--hairline);
+      color: var(--text-dim);
+      font-size: 15px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.22s ease;
+      position: relative;
+    }
+    .dock-btn:hover { color: #fff; border-color: rgba(120,180,255,0.4); box-shadow: 0 0 14px rgba(79,210,255,0.2); }
+    .dock-btn.on {
+      color: var(--cyan);
+      background: rgba(79,210,255,0.12);
+      border-color: rgba(79,210,255,0.45);
+      box-shadow: 0 0 14px rgba(79,210,255,0.28), inset 0 0 8px rgba(79,210,255,0.12);
+    }
+    .dock-btn::after {
+      content: attr(data-tip);
+      position: absolute; bottom: calc(100% + 9px); left: 50%; transform: translateX(-50%);
+      background: rgba(10, 15, 30, 0.95); border: 1px solid var(--panel-border);
+      color: var(--text); font-size: 10px; letter-spacing: 1px;
+      padding: 4px 10px; border-radius: 6px; white-space: nowrap;
+      opacity: 0; pointer-events: none; transition: opacity 0.18s;
+    }
+    .dock-btn:hover::after { opacity: 1; }
+
+    /* ---------- 右下：开关组 ---------- */
+    #switches {
+      right: 18px; bottom: 18px;
+      padding: 12px 16px;
+      display: flex; flex-direction: column; gap: 10px;
+      font-size: 11px; color: #c3cdec;
+      user-select: none;
+    }
+    .sw-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .switch {
+      width: 34px; height: 19px; border-radius: 999px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid var(--hairline);
+      cursor: pointer; position: relative;
+      transition: background 0.25s;
+      flex: none;
+    }
+    .switch::before {
+      content: ""; position: absolute; top: 2px; left: 2px;
+      width: 13px; height: 13px; border-radius: 50%;
+      background: #8fa0c8; transition: all 0.25s ease;
+    }
+    .switch.on { background: rgba(79,210,255,0.3); border-color: rgba(79,210,255,0.5); }
+    .switch.on::before { left: 17px; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+
+    /* ---------- 悬浮信息卡 ---------- */
+    #tip {
+      position: fixed; z-index: 20; display: none;
+      pointer-events: none;
+      background: rgba(8, 12, 24, 0.9);
+      border: 1px solid rgba(120,180,255,0.3);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 11px; line-height: 1.6;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 28px rgba(0,0,0,0.5);
+    }
+    #tip .t-name { font-size: 13px; font-weight: 700; letter-spacing: 1px; }
+    #tip .t-coord { font-family: Consolas, Menlo, monospace; color: var(--text-dim); }
+
+    /* ---------- 加载遮罩 ---------- */
+    #loader {
+      position: fixed; inset: 0; z-index: 100;
+      background: var(--bg);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 18px; transition: opacity 0.8s ease;
+    }
+    #loader.hide { opacity: 0; pointer-events: none; }
+    #loader .ring {
+      width: 46px; height: 46px; border-radius: 50%;
+      border: 2px solid rgba(79,210,255,0.15);
+      border-top-color: var(--cyan);
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #loader .txt { font-size: 11px; color: var(--text-dim); letter-spacing: 4px; }
+
+    /* ---------- 穿心动画（k3）：闪光 / 暗角 / HUD ---------- */
     #anim-flash {
       position: fixed; inset: 0;
       background: #fff;
@@ -184,9 +334,9 @@
     #anim-hud {
       display: none;
       position: fixed;
-      bottom: 18px; left: 50%; transform: translateX(-50%);
+      bottom: 74px; left: 50%; transform: translateX(-50%);
       align-items: center; gap: 12px;
-      background: var(--panel-bg);
+      background: var(--panel);
       border: 1px solid var(--panel-border);
       border-radius: 999px;
       backdrop-filter: blur(12px);
@@ -203,7 +353,7 @@
     #anim-phase { font-size: 12px; font-weight: 600; letter-spacing: 1px; color: #ffd9a8; }
     #anim-depth { font-size: 10px; color: var(--text-dim); font-family: "Consolas", "Menlo", monospace; min-height: 12px; }
     #anim-bar { width: 150px; height: 4px; background: rgba(255, 255, 255, 0.12); border-radius: 2px; overflow: hidden; }
-    #anim-bar-fill { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff7733, #33ccff); transition: width 0.15s linear; }
+    #anim-bar-fill { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff7733, var(--cyan)); transition: width 0.15s linear; }
     .abtn {
       background: rgba(255, 119, 51, 0.12);
       border: 1px solid rgba(255, 119, 51, 0.4);
@@ -217,25 +367,59 @@
     }
     .abtn:hover { background: rgba(255, 119, 51, 0.25); }
 
-    /* 移动端：面板折叠为底部抽屉 */
-    @media (max-width: 720px) {
+    /* 底部提示 */
+    #hint {
+      position: fixed; bottom: 74px; left: 50%; transform: translateX(-50%);
+      font-size: 10px; letter-spacing: 2px; color: rgba(230,236,255,0.4);
+      background: rgba(9, 13, 26, 0.5);
+      padding: 6px 16px; border-radius: 999px;
+      backdrop-filter: blur(8px);
+      z-index: 5;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity 0.5s;
+    }
+
+    /* ---------- 移动端适配 ---------- */
+    @media (max-width: 760px) {
       #panel {
-        top: auto; bottom: 44px; left: 8px; right: 8px;
+        top: auto; bottom: 74px; left: 8px; right: 8px;
         width: auto; max-width: none;
-        max-height: 42vh;
-        border-radius: 12px;
+        max-height: 40vh;
       }
-      #hint { display: none; }
-      #anim-hud { bottom: auto; top: 12px; gap: 8px; padding: 6px 12px; }
+      #legend, #switches, #status { display: none; }
+      #anim-hud { bottom: 68px; gap: 8px; padding: 6px 12px; }
       #anim-bar { width: 90px; }
     }
   </style>
 </head>
 <body>
+
+  <!-- 3D 画布 -->
   <div id="gl"></div>
 
-  <aside id="panel">
-    <div id="title">对跖点 <span class="en">ANTIPODE</span></div>
+  <!-- 顶栏：品牌 + 3D/2D 切换 -->
+  <div id="topbar" class="hud">
+    <div id="brand">
+      <div class="zh">对跖点</div>
+      <div class="en">ANTIPODE</div>
+    </div>
+    <div class="seg">
+      <button id="mode-3d" class="active">3D</button>
+      <button id="mode-2d">2D</button>
+    </div>
+  </div>
+
+  <!-- 右上：状态芯片 -->
+  <div id="status" class="hud">
+    <span class="live"></span>
+    <span>LINK <b>ONLINE</b></span>
+    <span id="clock">--:--:--</span>
+    <span>NODE <b id="node-count">0</b></span>
+  </div>
+
+  <!-- 信息面板（定位 / 位置 / 数据 / 冷知识 / 动画 / 分享） -->
+  <aside id="panel" class="hud">
     <div id="subtitle">点选地球上任意位置，找出它穿过地心的正对面 —— 垂直挖洞，你会从哪冒出来？</div>
 
     <div class="section">
@@ -273,8 +457,35 @@
     <div id="share-msg"></div>
   </aside>
 
-  <div id="degraded-banner">⚠️ 当前设备不支持 WebGL，已切换为 2D 地图模式</div>
+  <!-- 左下：图例 -->
+  <div id="legend" class="hud">
+    <h4>图例 LEGEND</h4>
+    <div class="lg-row"><i class="lg-dot" style="color:var(--gold)"></i>Me · 当前位置</div>
+    <div class="lg-row"><i class="lg-dot" style="color:var(--cyan)"></i>对跖点 · 地心正对面</div>
+    <div class="lg-row"><i class="lg-dot" style="color:var(--violet)"></i>城市节点</div>
+    <div style="height:1px;background:var(--hairline);margin:7px 0"></div>
+    <div class="lg-row"><i class="lg-line flow"></i>对跖链路 · 穿越地心</div>
+  </div>
 
+  <!-- 底部中：圆形功能 dock -->
+  <div id="dock" class="hud">
+    <button class="dock-btn on" id="btn-spin"  data-tip="自动旋转">⟳</button>
+    <button class="dock-btn on" id="btn-arcs"  data-tip="链路显示">⌁</button>
+    <button class="dock-btn on" id="btn-label" data-tip="标签显示">🏷</button>
+    <button class="dock-btn"    id="btn-reset" data-tip="重置视角">◎</button>
+    <button class="dock-btn"    id="btn-full"  data-tip="全屏">⛶</button>
+  </div>
+
+  <!-- 右下：开关 -->
+  <div id="switches" class="hud">
+    <div class="sw-row"><span>夜间城市灯光</span><div class="switch on" id="sw-night"></div></div>
+    <div class="sw-row"><span>大气辉光</span><div class="switch on" id="sw-atmo"></div></div>
+  </div>
+
+  <!-- 悬浮信息卡 -->
+  <div id="tip"></div>
+
+  <!-- 穿心动画 HUD（k3） -->
   <div id="anim-vignette"></div>
   <div id="anim-flash"></div>
   <div id="anim-hud">
@@ -286,6 +497,14 @@
     <button id="anim-pause" class="abtn">⏸ 暂停</button>
     <button id="anim-speed" class="abtn">1x</button>
     <button id="anim-skip" class="abtn">⏭ 跳过</button>
+  </div>
+
+  <div id="degraded-banner">⚠️ 当前设备不支持 WebGL，已切换为 2D 地图模式</div>
+
+  <!-- 加载遮罩 -->
+  <div id="loader">
+    <div class="ring"></div>
+    <div class="txt">正在接入卫星影像 …</div>
   </div>
 
   <div id="hint">拖动旋转 · 滚轮缩放 · 点击地表定位</div>

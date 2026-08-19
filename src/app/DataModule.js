@@ -62,5 +62,14 @@ APP.DataModule = (function () {
       .map((c) => ({ name: c.n, country: c.c, lat: c.la, lon: c.lo, pop: c.p }));
   }
 
-  return { init, landAt, nearestCity, searchCities, RES, COLS, ROWS };
+  /** 按人口取前 n 个大城市（3D 城市节点用） */
+  function topCities(n) {
+    const limit = n || 14;
+    return [...cities]
+      .sort((a, b) => (b.p || 0) - (a.p || 0))
+      .slice(0, limit)
+      .map((c) => ({ name: c.n, country: c.c, lat: c.la, lon: c.lo, pop: c.p }));
+  }
+
+  return { init, landAt, nearestCity, searchCities, topCities, RES, COLS, ROWS };
 })();
