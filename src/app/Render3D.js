@@ -13,6 +13,9 @@ APP.Render3D = (function () {
 
   const TEX_LON_OFFSET_DEG = 0;
   const TEX_V_FLIP = false;
+  // 夜光贴图（three-globe 源）与主贴图（Blue Marble）经度基准不同：0.5 = 偏移 180°
+  // 若夜光灯光位置与陆地错位，调整此值（0 或 0.5 二选一）
+  const NIGHT_LON_OFFSET = 0.5;
   const EARTH_R = 1.0;
   const CAM_DEFAULT_R = 2.6;
   const CAM_MIN_R = 1.35;
@@ -115,7 +118,9 @@ APP.Render3D = (function () {
         .replace('#include <emissivemap_fragment>',
           `#include <emissivemap_fragment>
            float dayNight = smoothstep(0.12, -0.25, dot(normalize(vNormal), normalize(uSunDir)));
-           totalEmissiveRadiance *= dayNight;`);
+           #ifdef USE_EMISSIVEMAP
+             totalEmissiveRadiance *= dayNight;
+           #endif`);
     };
 
     // 卫星贴图（写实）+ 法线
@@ -138,12 +143,16 @@ APP.Render3D = (function () {
     };
     img.src = 'assets/earth.jpg';
 
-    // 夜间城市灯光贴图（本地内置）
+    // 夜间城市灯光贴图（本地内置；经度按 NIGHT_LON_OFFSET 对齐）
     const nightImg = new Image();
     nightImg.onload = () => {
       const n = new THREE.Texture(nightImg);
       n.encoding = THREE.sRGBEncoding;
       applyTextureAlignment(n);
+      if (NIGHT_LON_OFFSET) {
+        n.offset.x = NIGHT_LON_OFFSET;
+        n.wrapS = THREE.RepeatWrapping;
+      }
       mat.emissiveMap = n;
       mat.emissive = new THREE.Color(0xffd9a0);
       mat.emissiveIntensity = night.on ? 1.25 : 0;
