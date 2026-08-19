@@ -63,6 +63,63 @@
     .stat-k { display: block; font-size: 10px; color: var(--text-dim); letter-spacing: 1px; }
     .stat-v { font-size: 13px; font-weight: 600; color: #cfe4ff; }
 
+    /* 定位输入 */
+    .search-wrap { position: relative; margin-bottom: 8px; }
+    .input {
+      width: 100%;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(120,160,255,0.2);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input:focus { border-color: rgba(51,204,255,0.6); }
+    .input::placeholder { color: rgba(143,160,200,0.7); }
+    #search-list {
+      position: absolute; top: 100%; left: 0; right: 0;
+      background: rgba(14, 19, 34, 0.97);
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      margin-top: 4px;
+      max-height: 220px; overflow-y: auto;
+      display: none;
+      z-index: 20;
+    }
+    #search-list.show { display: block; }
+    .candidate { padding: 8px 10px; cursor: pointer; font-size: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .candidate:last-child { border-bottom: none; }
+    .candidate:hover { background: rgba(51,204,255,0.1); }
+    .candidate.empty { color: var(--text-dim); cursor: default; }
+    .candidate .c-sub { display: block; color: var(--text-dim); font-size: 10px; margin-top: 2px; }
+    .btn-row { display: flex; gap: 8px; margin: 8px 0; }
+    .btn {
+      flex: 1;
+      background: rgba(51,204,255,0.12);
+      border: 1px solid rgba(51,204,255,0.35);
+      color: var(--accent);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: rgba(51,204,255,0.22); }
+    .btn:disabled { opacity: 0.5; cursor: wait; }
+    #locate-error {
+      display: none;
+      background: rgba(255, 68, 85, 0.12);
+      border: 1px solid rgba(255, 68, 85, 0.35);
+      color: #ff7a88;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    #locate-error.show { display: block; }
+
     /* 底部提示 */
     #hint {
       position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
@@ -95,6 +152,20 @@
     <div id="subtitle">点选地球上任意位置，找出它穿过地心的正对面 —— 垂直挖洞，你会从哪冒出来？</div>
 
     <div class="section">
+      <div class="section-title">定位</div>
+      <div class="search-wrap">
+        <input id="search-input" class="input" type="text" placeholder="🔍 搜索城市 / 地点，如：北京" autocomplete="off">
+        <div id="search-list"></div>
+      </div>
+      <input id="coord-input" class="input" type="text" placeholder="坐标：39.9042, 116.4074 或 39°54′15″N 116°24′27″E" autocomplete="off">
+      <div class="btn-row">
+        <button id="coord-btn" class="btn">定位坐标</button>
+        <button id="locate-btn" class="btn">📡 我的位置</button>
+      </div>
+      <div id="locate-error"></div>
+    </div>
+
+    <div class="section">
       <div class="section-title">位置</div>
       <div id="from"></div>
       <div id="to"></div>
@@ -112,6 +183,7 @@
   <script src="data/data.js"></script>
   <script src="app/GeoModule.js"></script>
   <script src="app/DataModule.js"></script>
+  <script src="app/LocationModule.js"></script>
   <script src="app/Render3D.js"></script>
   <script src="app/UIModule.js"></script>
   <script src="main.js"></script>

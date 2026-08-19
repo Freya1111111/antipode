@@ -13,6 +13,7 @@ function loadModule(rel) {
 }
 loadModule('src/app/GeoModule.js');
 loadModule('src/app/DataModule.js');
+loadModule('src/app/LocationModule.js');
 
 // ---- 数据加载（data.js 定义 window.APP_DATA） ----
 new Function(readFileSync(new URL('../src/data/data.js', import.meta.url), 'utf8'))();
@@ -144,6 +145,47 @@ test('城市搜索：空串返回空', () => {
 });
 test('城市库：条目数 ≥ 200', () => {
   assert.ok(APP_DATA.cities.length >= 200, `实际 ${APP_DATA.cities.length}`);
+});
+
+// ---------- 坐标解析 ----------
+const L = APP.LocationModule;
+test('parseCoord：十进制逗号', () => {
+  const r = L.parseCoord('39.9042, 116.4074');
+  assert.ok(!r.error, JSON.stringify(r));
+  assert.ok(Math.abs(r.lat - 39.9042) < 1e-6 && Math.abs(r.lon - 116.4074) < 1e-6);
+});
+test('parseCoord：十进制空格', () => {
+  const r = L.parseCoord('39.9042 116.4074');
+  assert.ok(Math.abs(r.lat - 39.9042) < 1e-6 && Math.abs(r.lon - 116.4074) < 1e-6);
+});
+test('parseCoord：负值（南纬西经）', () => {
+  const r = L.parseCoord('-33.86, -151.21');
+  assert.ok(Math.abs(r.lat + 33.86) < 1e-6 && Math.abs(r.lon + 151.21) < 1e-6);
+});
+test('parseCoord：度分秒符号格式', () => {
+  const r = L.parseCoord('39°54′15″N 116°24′27″E');
+  assert.ok(!r.error, JSON.stringify(r));
+  assert.ok(Math.abs(r.lat - 39.9041667) < 1e-4, `lat=${r.lat}`);
+  assert.ok(Math.abs(r.lon - 116.4075) < 1e-4, `lon=${r.lon}`);
+});
+test('parseCoord：度分秒空格格式', () => {
+  const r = L.parseCoord('39 54 15 N 116 24 27 E');
+  assert.ok(Math.abs(r.lat - 39.9041667) < 1e-4 && Math.abs(r.lon - 116.4075) < 1e-4);
+});
+test('parseCoord：半球前缀格式', () => {
+  const r = L.parseCoord('N39.9042 E116.4074');
+  assert.ok(Math.abs(r.lat - 39.9042) < 1e-6 && Math.abs(r.lon - 116.4074) < 1e-6);
+});
+test('parseCoord：S/W 前缀为负', () => {
+  const r = L.parseCoord('S33.86 W151.21');
+  assert.ok(Math.abs(r.lat + 33.86) < 1e-6 && Math.abs(r.lon + 151.21) < 1e-6);
+});
+test('parseCoord：非法输入', () => {
+  assert.ok(L.parseCoord('').error);
+  assert.ok(L.parseCoord('abc').error);
+  assert.ok(L.parseCoord('999, 0').error, '纬度越界');
+  assert.ok(L.parseCoord('0, 200').error, '经度越界');
+  assert.ok(L.parseCoord('12.3').error, '单值');
 });
 
 console.log('[unit] 全部测试通过 ✅');
