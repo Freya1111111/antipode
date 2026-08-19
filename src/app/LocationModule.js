@@ -13,6 +13,7 @@ APP.LocationModule = (function () {
   const D = () => APP.DataModule;
   const GEO_API = 'https://nominatim.openstreetmap.org';
   const NOMINATIM_INTERVAL = 1200; // ms，遵守 1 req/s 配额
+  const NOMINATIM_TIMEOUT = 8000;  // ms，超时自动降级（AbortController）
   const CACHE_MAX = 100;
 
   // ---------- 缓存（内存 LRU + localStorage 持久化） ----------
@@ -58,9 +59,21 @@ APP.LocationModule = (function () {
     const wait = NOMINATIM_INTERVAL - (now - lastReq);
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
     lastReq = Date.now();
-    const resp = await fetch(url, { headers: { 'Accept-Language': 'zh-CN' } });
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    return resp.json();
+    // 超时控制：极端网络下 8s 未响应即中止，走调用方降级路径
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), NOMINATIM_TIMEOUT);
+    try {
+      // 合规：Nominatim 要求 ≥1 req/s（已节流）；浏览器无法自定义 User-Agent
+      //（fetch 禁止覆盖受限头，平台限制），Accept-Language 已按条款设置
+      const resp = await fetch(url, {
+        headers: { 'Accept-Language': 'zh-CN' },
+        signal: ctrl.signal,
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      return await resp.json();
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   // ---------- 1. 坐标解析 ----------

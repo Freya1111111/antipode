@@ -32,6 +32,23 @@ APP.Render2D = (function () {
     amap.addTo(map);
     L.control.layers({ '高德地图': amap, 'OpenStreetMap': osm }).addTo(map);
 
+    // 瓦片源自动故障切换：连续 3 次加载失败 → 切到备用源（高德↔OSM 互切）
+    let activeLayer = amap;
+    let failCount = 0;
+    const onTileError = () => {
+      failCount++;
+      if (failCount >= 3) {
+        const next = activeLayer === amap ? osm : amap;
+        map.removeLayer(activeLayer);
+        next.addTo(map);
+        activeLayer = next;
+        failCount = 0;
+        console.warn('[antipode] 当前瓦片源连续失败，已自动切换备用源');
+      }
+    };
+    amap.on('tileerror', onTileError);
+    osm.on('tileerror', onTileError);
+
     // 矢量标记（无需图标资源）
     markerFrom = L.circleMarker([0, 0], {
       radius: 9, color: '#ff4455', fillColor: '#ff4455', fillOpacity: 0.85, weight: 2,
