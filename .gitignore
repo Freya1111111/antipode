@@ -5,3 +5,6 @@ node_modules/
 # 系统文件
 Thumbs.db
 .DS_Store
+
+# 临时令牌（k3/devProjects 平台）
+.tmp-token
