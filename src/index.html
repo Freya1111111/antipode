@@ -164,6 +164,59 @@
       white-space: nowrap;
     }
 
+    /* 穿心动画：闪光 / 暗角 / HUD */
+    #anim-flash {
+      position: fixed; inset: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+    #anim-vignette {
+      position: fixed; inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0;
+      transition: opacity 0.9s ease;
+      background: radial-gradient(ellipse at center, transparent 38%, rgba(46, 10, 0, 0.78) 100%);
+    }
+    #anim-vignette.show { opacity: 1; }
+    #anim-hud {
+      display: none;
+      position: fixed;
+      bottom: 18px; left: 50%; transform: translateX(-50%);
+      align-items: center; gap: 12px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 999px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 8px 16px;
+      z-index: 45;
+      box-shadow: 0 6px 30px rgba(0, 0, 0, 0.5);
+      max-width: calc(100vw - 24px);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    #anim-hud.show { display: flex; }
+    .anim-info { text-align: right; }
+    #anim-phase { font-size: 12px; font-weight: 600; letter-spacing: 1px; color: #ffd9a8; }
+    #anim-depth { font-size: 10px; color: var(--text-dim); font-family: "Consolas", "Menlo", monospace; min-height: 12px; }
+    #anim-bar { width: 150px; height: 4px; background: rgba(255, 255, 255, 0.12); border-radius: 2px; overflow: hidden; }
+    #anim-bar-fill { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff7733, #33ccff); transition: width 0.15s linear; }
+    .abtn {
+      background: rgba(255, 119, 51, 0.12);
+      border: 1px solid rgba(255, 119, 51, 0.4);
+      color: #ffb27a;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+    .abtn:hover { background: rgba(255, 119, 51, 0.25); }
+
     /* 移动端：面板折叠为底部抽屉 */
     @media (max-width: 720px) {
       #panel {
@@ -173,6 +226,8 @@
         border-radius: 12px;
       }
       #hint { display: none; }
+      #anim-hud { bottom: auto; top: 12px; gap: 8px; padding: 6px 12px; }
+      #anim-bar { width: 90px; }
     }
   </style>
 </head>
@@ -213,11 +268,25 @@
       <div id="facts"></div>
     </div>
 
+    <button id="anim-btn" class="btn" style="width:100%">🚀 穿越地心 · 播放穿心动画</button>
     <button id="share-btn" class="btn">🔗 复制分享链接</button>
     <div id="share-msg"></div>
   </aside>
 
   <div id="degraded-banner">⚠️ 当前设备不支持 WebGL，已切换为 2D 地图模式</div>
+
+  <div id="anim-vignette"></div>
+  <div id="anim-flash"></div>
+  <div id="anim-hud">
+    <div class="anim-info">
+      <div id="anim-phase">穿心动画</div>
+      <div id="anim-depth"></div>
+    </div>
+    <div id="anim-bar"><i id="anim-bar-fill"></i></div>
+    <button id="anim-pause" class="abtn">⏸ 暂停</button>
+    <button id="anim-speed" class="abtn">1x</button>
+    <button id="anim-skip" class="abtn">⏭ 跳过</button>
+  </div>
 
   <div id="hint">拖动旋转 · 滚轮缩放 · 点击地表定位</div>
 
@@ -230,6 +299,7 @@
   <script src="app/LocationModule.js"></script>
   <script src="app/Render3D.js"></script>
   <script src="app/Render2D.js"></script>
+  <script src="app/AnimModule.js"></script>
   <script src="app/UIModule.js"></script>
   <script src="main.js"></script>
 </body>

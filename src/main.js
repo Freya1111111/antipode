@@ -24,14 +24,21 @@
     console.warn('[antipode] WebGL 不可用，已降级为 2D 地图模式');
   }
 
+  // 动画进行中收到新定位 → 立即中断（方案书 §5.3：动画不阻塞交互）
+  const interruptAnim = () => {
+    if (APP.AnimModule && APP.AnimModule.isActive()) APP.AnimModule.abort();
+  };
+
   // 点选 → 定位（不转向视角）
   renderer.state.onPick = (lat, lon) => {
+    interruptAnim();
     renderer.setLocation(lat, lon, { orient: false });
   };
 
   // 定位统一入口（搜索/坐标/我的位置）→ 转向视角
   APP.UIModule.bind(renderer.state, {
     onLocate: (lat, lon, label) => {
+      interruptAnim();
       window.__lastPlace = label || null;
       renderer.setLocation(lat, lon, { orient: true });
       remember(lat, lon);
@@ -60,6 +67,19 @@
 
   renderer.setLocation(start.lat, start.lon, { orient: true });
   remember(start.lat, start.lon);
+
+  // ---------- 穿心动画（F08/F13，仅 3D 模式；2D 降级下置灰） ----------
+  const animBtn = document.getElementById('anim-btn');
+  if (renderer === APP.Render3D && APP.AnimModule) {
+    APP.AnimModule.bindControls();
+    animBtn.addEventListener('click', () => {
+      const p = window.__currentPos || start;
+      APP.AnimModule.play(p, APP.GeoModule.antipode(p.lat, p.lon));
+    });
+  } else {
+    animBtn.disabled = true;
+    animBtn.textContent = '🚀 穿心动画（2D 模式不可用）';
+  }
 
   // ---------- 位置记忆 ----------
   function remember(lat, lon) {
