@@ -10,12 +10,19 @@
 
   const container = document.getElementById('gl');
   APP.Render3D.init(container);
-  APP.UIModule.bind(APP.Render3D.state);
 
   // 点选地球 → 定位
   APP.Render3D.state.onPick = (lat, lon) => {
     APP.Render3D.setLocation(lat, lon, { orient: false });
   };
+
+  // 定位统一入口（搜索/坐标/我的位置）
+  APP.UIModule.bind(APP.Render3D.state, {
+    onLocate: (lat, lon, label) => {
+      window.__lastPlace = label || null;
+      APP.Render3D.setLocation(lat, lon, { orient: true });
+    },
+  });
 
   // 初始位置：URL 参数 ?lat=&lon= 优先，否则北京
   const params = new URLSearchParams(location.search);
