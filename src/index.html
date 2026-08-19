@@ -120,6 +120,38 @@
     }
     #locate-error.show { display: block; }
 
+    /* 降级横幅 */
+    #degraded-banner {
+      display: none;
+      position: fixed;
+      top: 12px; left: 50%; transform: translateX(-50%);
+      background: rgba(255, 170, 40, 0.15);
+      border: 1px solid rgba(255, 170, 40, 0.4);
+      color: #ffc46a;
+      font-size: 12px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      z-index: 50;
+      backdrop-filter: blur(8px);
+    }
+    #degraded-banner.show { display: block; }
+
+    /* 分享 */
+    #share-btn { width: 100%; margin-top: 4px; }
+    #share-msg {
+      display: none;
+      color: #54e07e;
+      font-size: 12px;
+      text-align: center;
+      margin-top: 6px;
+    }
+    #share-msg.show { display: block; }
+
+    /* 冷知识 */
+    #facts { font-size: 12px; color: var(--text-dim); line-height: 1.7; }
+    #facts .fact { padding: 4px 0; }
+    #facts .fact b { color: #a9c4ff; font-weight: 600; }
+
     /* 底部提示 */
     #hint {
       position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
@@ -175,16 +207,29 @@
       <div class="section-title">数据</div>
       <div id="stats"></div>
     </div>
+
+    <div class="section">
+      <div class="section-title">冷知识</div>
+      <div id="facts"></div>
+    </div>
+
+    <button id="share-btn" class="btn">🔗 复制分享链接</button>
+    <div id="share-msg"></div>
   </aside>
+
+  <div id="degraded-banner">⚠️ 当前设备不支持 WebGL，已切换为 2D 地图模式</div>
 
   <div id="hint">拖动旋转 · 滚轮缩放 · 点击地表定位</div>
 
+  <link rel="stylesheet" href="vendor/leaflet.css">
   <script src="vendor/three.min.js"></script>
+  <script src="vendor/leaflet.js"></script>
   <script src="data/data.js"></script>
   <script src="app/GeoModule.js"></script>
   <script src="app/DataModule.js"></script>
   <script src="app/LocationModule.js"></script>
   <script src="app/Render3D.js"></script>
+  <script src="app/Render2D.js"></script>
   <script src="app/UIModule.js"></script>
   <script src="main.js"></script>
 </body>

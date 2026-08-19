@@ -1,7 +1,6 @@
-# 构建缓存/产物
+# 构建缓存
 .npm-cache/
 node_modules/
-dist/
 
 # 系统文件
 Thumbs.db

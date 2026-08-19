@@ -92,6 +92,65 @@ APP.GeoModule = (function () {
     return { lat, lon };
   }
 
+  // ---------- 大圆路径（球面插值，供 2D 隧道路径 / 动画使用） ----------
+  function slerpVec(a, b, t) {
+    const dot = Math.max(-1, Math.min(1, a.x * b.x + a.y * b.y + a.z * b.z));
+    // 对跖点（dot ≈ -1）：旋转轴取垂直于 a 的任意方向
+    if (dot < -0.9999) {
+      let axis = cross(a, { x: 0, y: 1, z: 0 });
+      let len = Math.hypot(axis.x, axis.y, axis.z);
+      if (len < 1e-6) { axis = cross(a, { x: 1, y: 0, z: 0 }); len = Math.hypot(axis.x, axis.y, axis.z); }
+      axis = { x: axis.x / len, y: axis.y / len, z: axis.z / len };
+      return rotateVec(a, axis, Math.PI * t);
+    }
+    if (dot > 0.9999) {
+      const x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t, z = a.z + (b.z - a.z) * t;
+      const inv = 1 / Math.hypot(x, y, z);
+      return { x: x * inv, y: y * inv, z: z * inv };
+    }
+    const theta = Math.acos(dot);
+    const sinT = Math.sin(theta);
+    const wa = Math.sin((1 - t) * theta) / sinT;
+    const wb = Math.sin(t * theta) / sinT;
+    return { x: wa * a.x + wb * b.x, y: wa * a.y + wb * b.y, z: wa * a.z + wb * b.z };
+  }
+  function cross(a, b) { return { x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x }; }
+  function rotateVec(v, axis, ang) {
+    const c = Math.cos(ang), s = Math.sin(ang);
+    const [x, y, z] = [v.x, v.y, v.z];
+    const [ux, uy, uz] = [axis.x, axis.y, axis.z];
+    return {
+      x: (c + ux * ux * (1 - c)) * x + (ux * uy * (1 - c) - uz * s) * y + (ux * uz * (1 - c) + uy * s) * z,
+      y: (uy * ux * (1 - c) + uz * s) * x + (c + uy * uy * (1 - c)) * y + (uy * uz * (1 - c) - ux * s) * z,
+      z: (uz * ux * (1 - c) - uy * s) * x + (uz * uy * (1 - c) + ux * s) * y + (c + uz * uz * (1 - c)) * z,
+    };
+  }
+  /**
+   * 两点间大圆路径插值点（stepDeg 度/步），返回按经度跳变分段的路径数组
+   * 对跖点也可用（自动选旋转平面）
+   */
+  function greatCircleSegments(a, b, stepDeg) {
+    const step = stepDeg || 1;
+    const va = latLonToVec3(a.lat, a.lon);
+    const vb = latLonToVec3(b.lat, b.lon);
+    const n = Math.max(1, Math.ceil(180 / step));
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      const v = slerpVec(va, vb, i / n);
+      const ll = vec3ToLatLon(v);
+      pts.push([ll.lat, ll.lon]);
+    }
+    // 跨 ±180 分段
+    const segs = [];
+    let cur = [pts[0]];
+    for (let i = 1; i < pts.length; i++) {
+      if (Math.abs(pts[i][1] - pts[i - 1][1]) > 180) { segs.push(cur); cur = []; }
+      cur.push(pts[i]);
+    }
+    segs.push(cur);
+    return segs;
+  }
+
   return {
     R, normLon, clampLat, antipode,
     chordKm, surfaceKm, timeOffsetHours, dms,

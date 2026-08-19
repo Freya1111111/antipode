@@ -327,6 +327,15 @@ APP.Render3D = (function () {
   }
 
   // ---------- 对外 API ----------
+  /** WebGL 可用性探测（降级开关） */
+  function detectWebGL() {
+    try {
+      const c = document.createElement('canvas');
+      return !!(window.WebGLRenderingContext &&
+        (c.getContext('webgl') || c.getContext('experimental-webgl')));
+    } catch (e) { return false; }
+  }
+
   function resize(container) {
     const w = container.clientWidth, h = container.clientHeight;
     if (!w || !h) return;
@@ -370,7 +379,7 @@ APP.Render3D = (function () {
   /** 动画期间禁用/恢复自转 */
   function setAutoRotate(v) { autoRotate.on = !!v; }
 
-  return { init, setLocation, pickAt, resize, setAutoRotate, state };
+  return { init, setLocation, pickAt, resize, setAutoRotate, detectWebGL, state };
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 })();
