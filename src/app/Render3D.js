@@ -38,6 +38,22 @@ APP.Render3D = (function () {
     onLocate: null,        // 定位完成回调
   };
 
+  // 相机接管：动画模块设置后，每帧由接管函数驱动相机（替代默认轨道控制）
+  let camOverride = null;
+  function setCameraOverride(fn) { camOverride = fn || null; }
+  /** 供外部（动画/工具）访问场景内部对象 */
+  function getApi() {
+    return {
+      camera, scene, earthGroup, earthMesh, atmosphere,
+      markerSource, markerAntipode, renderer,
+      setAutoRotate, setCameraOverride,
+      getCam: () => ({ theta: cam.theta, phi: cam.phi, radius: cam.radius }),
+      setCam: (t, p, r) => { target.theta = t; target.phi = p; target.radius = r; },
+      get earthVisible() { return earthMesh.visible; },
+      set earthVisible(v) { earthMesh.visible = v; },
+    };
+  }
+
   // ---------- 场景初始化 ----------
   function init(container) {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -290,8 +306,9 @@ APP.Render3D = (function () {
     if (state.onPick) state.onPick(ll.lat, ll.lon);
   }
 
-  /** 平滑相机跟随目标 */
+  /** 平滑相机跟随目标（动画接管时跳过） */
   function updateCamera(dt) {
+    if (camOverride) { camOverride(dt); return; }
     if (autoRotate.on) target.theta += autoRotate.speed * dt;
     const k = 1 - Math.pow(0.001, dt); // 平滑系数
     cam.theta += (target.theta - cam.theta) * k;
@@ -379,7 +396,7 @@ APP.Render3D = (function () {
   /** 动画期间禁用/恢复自转 */
   function setAutoRotate(v) { autoRotate.on = !!v; }
 
-  return { init, setLocation, pickAt, resize, setAutoRotate, detectWebGL, state };
+  return { init, setLocation, pickAt, resize, setAutoRotate, detectWebGL, setCameraOverride, getApi, state };
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 })();

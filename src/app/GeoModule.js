@@ -155,5 +155,6 @@ APP.GeoModule = (function () {
     R, normLon, clampLat, antipode,
     chordKm, surfaceKm, timeOffsetHours, dms,
     latLonToVec3, vec3ToLatLon,
+    slerpVec, greatCircleSegments,
   };
 })();
