@@ -72,6 +72,25 @@ APP.UIModule = (function () {
       if (r.error) { showError(r.error); return; }
       fireLocate(r.lat, r.lon, `我的位置（精度约 ${Math.round(r.accuracy || 0)}m）`);
     });
+
+    // 分享链接（URL 由 main 通过 APP.UIModule.onShare 提供）
+    $('share-btn').addEventListener('click', async () => {
+      const url = APP.UIModule.onShare ? APP.UIModule.onShare() : location.href;
+      try {
+        await navigator.clipboard.writeText(url);
+        flashShare('链接已复制，发给朋友试试对跖点吧 ✨');
+      } catch (e) {
+        // file:// 等场景 clipboard 不可用 → 显示链接让用户手动复制
+        prompt('复制这个链接（分享对跖点）', url);
+      }
+    });
+  }
+
+  function flashShare(msg) {
+    const el = $('share-msg');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2500);
   }
 
   function submitCoord() {
@@ -123,6 +142,7 @@ APP.UIModule = (function () {
   }
 
   function update(a, b) {
+    window.__currentPos = a; // 供分享链接使用
     $('from').innerHTML = coordBlock('起点 · 我这里', a, '#ff4455', window.__lastPlace);
     $('to').innerHTML = coordBlock('对跖点 · 地球对面', b, '#33ccff');
 
@@ -137,6 +157,17 @@ APP.UIModule = (function () {
       <div class="stat"><span class="stat-k">地表大圆距离</span><span class="stat-v">${surf.toFixed(0)} km</span></div>
       <div class="stat"><span class="stat-k">时差</span><span class="stat-v">${tzTxt}</span></div>
       <div class="stat"><span class="stat-k">季节</span><span class="stat-v">${season}</span></div>`;
+
+    // 冷知识（随当前对跖点动态生成）
+    const landNow = D().landAt(b.lat, b.lon);
+    const dateline = Math.abs(G().normLon(b.lon - a.lon)) > 170 ? '横跨国际日期变更线' : '不跨越国际日期变更线';
+    const facts = [
+      `<b>对跖点</b>：地球上某一点沿地心直线穿透到另一侧的点 —— 纬度取反、经度 ±180°。`,
+      `<b>海陆概率</b>：全球约 <b>71%</b> 的对跖点落在海洋里；当前对跖点是<b>${landNow === 'land' ? '陆地' : '海洋'}</b>。`,
+      `<b>日期线</b>：这条对跖线${dateline}。`,
+      `<b>挖个洞</b>：如果从起点垂直挖穿地球（无视地幔岩浆），你会在对跖点处坠落 42 分钟后回到原位附近。`,
+    ];
+    $('facts').innerHTML = facts.map((f) => `<div class="fact">${f}</div>`).join('');
 
     // 异步反查对跖点地名（在线增强，失败自动降级）
     L().reverseName(b.lat, b.lon).then((name) => {

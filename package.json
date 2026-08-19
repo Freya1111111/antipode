@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "build:data": "node tools/build-data.mjs",
-    "build": "node tools/build.mjs"
+    "build": "node tools/build.mjs",
+    "test": "node test/unit.mjs"
   },
   "engines": {
     "node": ">=18"
