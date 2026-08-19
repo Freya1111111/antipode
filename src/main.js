@@ -13,6 +13,7 @@
 
   // ---------- 渲染器：WebGL 优先，失败强制 2D ----------
   const container = document.getElementById('gl');
+  const map2d = document.getElementById('map2d');
   const webglOK = APP.Render3D.detectWebGL();
   let renderer = null;
   let render2dInit = false;
@@ -24,6 +25,8 @@
   } else {
     mode = '2d';
     initRender2D();
+    container.style.display = 'none';
+    map2d.style.display = '';
     document.getElementById('degraded-banner').classList.add('show');
     document.getElementById('mode-3d').disabled = true;
     console.warn('[antipode] WebGL 不可用，已降级为 2D 地图模式');
@@ -32,7 +35,7 @@
   function initRender2D() {
     if (render2dInit) return;
     render2dInit = true;
-    APP.Render2D.init(container);
+    APP.Render2D.init(map2d);
     renderer = APP.Render2D;
     APP.Render2D.state.onPick = (lat, lon) => {
       interruptAnim();
@@ -51,6 +54,7 @@
     document.getElementById('mode-3d').classList.toggle('active', m === '3d');
     document.getElementById('mode-2d').classList.toggle('active', m === '2d');
     container.style.display = m === '3d' ? '' : 'none';
+    map2d.style.display = m === '2d' ? '' : 'none';
     if (m === '2d') {
       setTimeout(() => {
         const p = window.__currentPos || start;

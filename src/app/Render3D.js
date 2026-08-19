@@ -30,7 +30,7 @@ APP.Render3D = (function () {
   const COLOR = { me: 0xffb054, antipode: 0x4fd2ff, city: 0x9b8cff };
 
   let renderer, scene, camera, earthGroup, earthMesh, atmosphere;
-  let starfieldTex, cloudMesh;
+  let cloudMesh;
   let pointsGroup, arcsGroup, hitMeshes = [];
   let mePointG, antiPointG, arcLink = null;
   let arcMatLink = null;
@@ -83,19 +83,23 @@ APP.Render3D = (function () {
     return { renderer, scene, camera };
   }
 
-  // ---------- 星空（压暗保持高级感） ----------
+  // ---------- 星空：内翻球 + night-sky 贴图 + 压暗（对齐「对跖点指挥台」） ----------
   function buildStarfield() {
     scene.background = new THREE.Color(0x020409);
     const img = new Image();
     img.onload = () => {
-      starfieldTex = new THREE.Texture(img);
-      starfieldTex.mapping = THREE.EquirectangularReflectionMapping;
-      scene.background = starfieldTex;
+      const t = new THREE.Texture(img);
+      const sky = new THREE.Mesh(
+        new THREE.SphereGeometry(90, 48, 48),
+        new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, depthWrite: false })
+      );
+      sky.material.color = new THREE.Color(0x8a93b8); // 压暗星点，保持高级感
+      scene.add(sky);
     };
-    img.src = 'assets/starfield.png';
+    img.src = 'assets/night-sky.png';
   }
 
-  // ---------- 地球：位图兜底 → 卫星贴图 + 昼夜混合 + 云层 ----------
+  // ---------- 地球：位图兜底 → 卫星贴图 + 夜光 + 云层 ----------
   function buildEarth() {
     earthGroup = new THREE.Group();
     scene.add(earthGroup);
@@ -108,20 +112,6 @@ APP.Render3D = (function () {
     });
     earthMesh = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R, 96, 96), mat);
     earthGroup.add(earthMesh);
-
-    // 昼夜混合：背阳面浮出城市灯光（onBeforeCompile 注入，uSunDir 与灯光一致）
-    const sunDir = new THREE.Vector3(3, 1.5, 2).normalize();
-    mat.onBeforeCompile = (shader) => {
-      shader.uniforms.uSunDir = { value: sunDir };
-      shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform vec3 uSunDir;')
-        .replace('#include <emissivemap_fragment>',
-          `#include <emissivemap_fragment>
-           float dayNight = smoothstep(0.12, -0.25, dot(normalize(vNormal), normalize(uSunDir)));
-           #ifdef USE_EMISSIVEMAP
-             totalEmissiveRadiance *= dayNight;
-           #endif`);
-    };
 
     // 卫星贴图（写实）+ 法线
     const img = new Image();
@@ -143,7 +133,7 @@ APP.Render3D = (function () {
     };
     img.src = 'assets/earth.jpg';
 
-    // 夜间城市灯光贴图（本地内置；经度按 NIGHT_LON_OFFSET 对齐）
+    // 夜光（城市灯光）：简单 emissiveMap，强度由开关控制（不经 shader 注入，保证主贴图稳定）
     const nightImg = new Image();
     nightImg.onload = () => {
       const n = new THREE.Texture(nightImg);
@@ -208,9 +198,11 @@ APP.Render3D = (function () {
   }
 
   function buildLights() {
+    // 对齐「对跖点指挥台」：低环境光 + 单一暖阳平行光（方向固定，地球不转 → 相机转时高光扫过地表）
     scene.add(new THREE.AmbientLight(0x33405e, 0.85));
+    const sunDir = new THREE.Vector3(3, 1.2, 2).normalize();
     const sun = new THREE.DirectionalLight(0xfff4e0, 1.55);
-    sun.position.set(3, 1.5, 2);
+    sun.position.copy(sunDir).multiplyScalar(10);
     scene.add(sun);
   }
 
@@ -515,7 +507,7 @@ APP.Render3D = (function () {
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = clock.elapsedTime;
     updateCamera(dt);
-    if (autoRotate.on && !cameraDriver) earthGroup.rotation.y += autoRotate.speed * dt;
+    // 地球不自转（对齐原型：相机绕地球转，高光随视角扫过地表）
     if (cloudMesh) cloudMesh.rotation.y += dt * 0.008;
     if (arcMatLink) arcMatLink.uniforms.uTime.value = t;
 
