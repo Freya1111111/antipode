@@ -55,51 +55,99 @@ APP.Render3D = (function () {
     onReady: null,         // 主纹理加载完成（隐藏 loader）
   };
 
-  // ---------- 初始化 ----------
-  function init(container) {
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.outputEncoding = THREE.sRGBEncoding;
-    container.appendChild(renderer.domElement);
-
-    scene = new THREE.Scene();
-    camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.01, 100);
-
-    clock = new THREE.Clock();
-    raycaster = new THREE.Raycaster();
-
-    buildStarfield();
-    buildEarth();
-    buildLights();
-    buildAtmosphere();
-    buildPoints();
-    buildLink();
-
-    bindEvents(container);
-    window.addEventListener('resize', () => resize(container));
-
-    animate();
-    return { renderer, scene, camera };
+  // ---------- 纹理加载诊断（临时排查用，定位后删除） ----------
+  const diagEl = (() => {
+    const d = document.createElement('div');
+    d.id = 'tex-diag';
+    d.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:999;font:11px Consolas,monospace;color:#7fdbff;background:rgba(0,0,0,0.75);padding:6px 10px;border-radius:6px;max-width:70vw;white-space:pre-wrap;pointer-events:none;';
+    document.body.appendChild(d);
+    return d;
+  })();
+  function diag(msg) {
+    diagEl.textContent += msg + '\n';
+    console.log('[tex-diag]', msg);
+  }
+  function trackTex(el, label) {
+    el.onload = () => diag(`✓ ${label} ${el.naturalWidth || ''}×${el.naturalHeight || ''}`);
+    el.onerror = () => diag(`✗ ${label} 加载失败: ${el.src}`);
   }
 
-  // ---------- 星空：内翻球 + night-sky 贴图 + 压暗（对齐「对跖点指挥台」） ----------
+  // 全局错误捕获：任何异常显示到诊断条（定位 init 中断）
+  window.addEventListener('error', (e) => {
+    diag('❗ 异常: ' + (e.message || (e.error && e.error.message) || 'unknown'));
+  });
+  window.addEventListener('unhandledrejection', (e) => {
+    diag('❗ promise: ' + ((e.reason && e.reason.message) || e.reason || 'unknown'));
+  });
+
+  // ---------- 初始化 ----------
+  function init(container) {
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      container.appendChild(renderer.domElement);
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.01, 100);
+
+      clock = new THREE.Clock();
+      raycaster = new THREE.Raycaster();
+
+      buildStarfield();
+      buildEarth();
+      buildLights();
+      buildAtmosphere();
+      buildPoints();
+      buildLink();
+      bindEvents(container);
+      window.addEventListener('resize', () => resize(container));
+
+      animate();
+      diag('✓ init 完成，渲染循环启动');
+      return { renderer, scene, camera };
+    } catch (err) {
+      diag('❗ init 异常: ' + err.message);
+      diag((err.stack || '').split('\n').slice(0, 4).join('\n'));
+      throw err;
+    }
+  }
+
+  // ---------- 星空：scene.background + 稀疏提亮（只留星点，压掉暗噪） ----------
   function buildStarfield() {
     scene.background = new THREE.Color(0x020409);
     const img = new Image();
+    trackTex(img, 'night-sky.png');
     img.onload = () => {
-      const t = new THREE.Texture(img);
-      const sky = new THREE.Mesh(
-        new THREE.SphereGeometry(90, 48, 48),
-        new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, depthWrite: false })
-      );
-      sky.material.color = new THREE.Color(0x8a93b8); // 压暗星点，保持高级感
-      scene.add(sky);
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth || 2048;
+      c.height = img.naturalHeight || 1024;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      const data = ctx.getImageData(0, 0, c.width, c.height);
+      const px = data.data;
+      for (let i = 0; i < px.length; i += 4) {
+        const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+        if (lum > 90) {
+          // 真星点：提亮并带光晕扩散
+          px[i] = Math.min(255, px[i] * 3.5);
+          px[i + 1] = Math.min(255, px[i + 1] * 3.5);
+          px[i + 2] = Math.min(255, px[i + 2] * 3.5);
+        } else {
+          px[i] = px[i + 1] = px[i + 2] = 0; // 暗噪压黑，保持稀疏
+        }
+      }
+      ctx.putImageData(data, 0, 0);
+      const t = new THREE.CanvasTexture(c);
+      t.mapping = THREE.EquirectangularReflectionMapping;
+      scene.background = t;
+      diag('✓ 星空背景已设置（稀疏提亮）');
     };
     img.src = 'assets/night-sky.png';
   }
 
-  // ---------- 地球：位图兜底 → 卫星贴图 + 夜光 + 云层 ----------
+  // ---------- 地球：位图兜底 → 卫星贴图（材质参数回退到已验证版本） ----------
   function buildEarth() {
     earthGroup = new THREE.Group();
     scene.add(earthGroup);
@@ -107,61 +155,34 @@ APP.Render3D = (function () {
     const tex = makeLandmaskTexture();
     const mat = new THREE.MeshPhongMaterial({
       map: tex,
-      specular: new THREE.Color(0x1a2438),
-      shininess: 14,
+      specular: new THREE.Color(0x111111),
+      shininess: 8,
     });
     earthMesh = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R, 96, 96), mat);
     earthGroup.add(earthMesh);
 
     // 卫星贴图（写实）+ 法线
     const img = new Image();
+    trackTex(img, 'earth.jpg(主贴图)');
     img.onload = () => {
+      diag('→ earth.jpg onload 触发，开始替换贴图');
       const sat = new THREE.Texture(img);
       sat.encoding = THREE.sRGBEncoding;
       applyTextureAlignment(sat);
       mat.map = sat;
       mat.needsUpdate = true;
       const bump = new Image();
+      trackTex(bump, 'earth_bump.jpg');
       bump.onload = () => {
         const b = new THREE.Texture(bump);
         mat.bumpMap = b;
-        mat.bumpScale = 0.045;
+        mat.bumpScale = 0.06;
         mat.needsUpdate = true;
       };
       bump.src = 'assets/earth_bump.jpg';
       if (state.onReady) state.onReady();
     };
     img.src = 'assets/earth.jpg';
-
-    // 夜光（城市灯光）：简单 emissiveMap，强度由开关控制（不经 shader 注入，保证主贴图稳定）
-    const nightImg = new Image();
-    nightImg.onload = () => {
-      const n = new THREE.Texture(nightImg);
-      n.encoding = THREE.sRGBEncoding;
-      applyTextureAlignment(n);
-      if (NIGHT_LON_OFFSET) {
-        n.offset.x = NIGHT_LON_OFFSET;
-        n.wrapS = THREE.RepeatWrapping;
-      }
-      mat.emissiveMap = n;
-      mat.emissive = new THREE.Color(0xffd9a0);
-      mat.emissiveIntensity = night.on ? 1.25 : 0;
-      mat.needsUpdate = true;
-    };
-    nightImg.src = 'assets/earth_night.jpg';
-
-    // 云层（本地有贴图则加载，无则跳过）
-    const cloudImg = new Image();
-    cloudImg.onload = () => {
-      const t = new THREE.Texture(cloudImg);
-      cloudMesh = new THREE.Mesh(
-        new THREE.SphereGeometry(EARTH_R * 1.012, 96, 96),
-        new THREE.MeshPhongMaterial({ map: t, transparent: true, opacity: 0.38, depthWrite: false })
-      );
-      earthGroup.add(cloudMesh);
-    };
-    cloudImg.src = 'assets/earth_clouds.png';
-    cloudImg.onerror = () => { /* 无云层贴图，跳过 */ };
   }
 
   /** 海陆位图 → CanvasTexture（兜底纹理） */
@@ -198,11 +219,10 @@ APP.Render3D = (function () {
   }
 
   function buildLights() {
-    // 对齐「对跖点指挥台」：低环境光 + 单一暖阳平行光（方向固定，地球不转 → 相机转时高光扫过地表）
-    scene.add(new THREE.AmbientLight(0x33405e, 0.85));
-    const sunDir = new THREE.Vector3(3, 1.2, 2).normalize();
-    const sun = new THREE.DirectionalLight(0xfff4e0, 1.55);
-    sun.position.copy(sunDir).multiplyScalar(10);
+    // 回退到已验证的打光：环境光 + 暖白平行光
+    scene.add(new THREE.AmbientLight(0x404860, 0.7));
+    const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+    sun.position.set(3, 1.5, 2);
     scene.add(sun);
   }
 
@@ -502,8 +522,13 @@ APP.Render3D = (function () {
   }
 
   // ---------- 动画帧 ----------
+  let firstFrameDiag = false;
   function animate() {
     requestAnimationFrame(animate);
+    if (!firstFrameDiag) {
+      firstFrameDiag = true;
+      diag('✓ 渲染循环运行中（第1帧）');
+    }
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = clock.elapsedTime;
     updateCamera(dt);
