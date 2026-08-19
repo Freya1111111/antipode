@@ -272,6 +272,9 @@ mkdirSync(outDir, { recursive: true });
 const b64 = Buffer.from(bytes).toString('base64');
 writeFileSync(join(outDir, 'landmask.base64.txt'), b64);
 writeFileSync(join(outDir, 'cities.json'), JSON.stringify(citiesOut));
+// 调试/内嵌用：window.APP_DATA（构建单文件时直接读取本文件内容）
+writeFileSync(join(outDir, 'data.js'),
+  `/* 自动生成，勿手改。来源: tools/build-data.mjs */\nwindow.APP_DATA = ${JSON.stringify({ landmaskB64: b64, cities: citiesOut })};\n`);
 writeFileSync(join(outDir, 'REPORT.txt'), [
   `对跖点项目 · 数据构建报告`,
   `生成时间: ${new Date().toISOString()}`,

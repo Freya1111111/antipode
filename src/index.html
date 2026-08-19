@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>对跖点 · Antipode —— 从这里，穿过地心到对面</title>
+  <style>
+    :root {
+      --panel-bg: rgba(10, 14, 26, 0.82);
+      --panel-border: rgba(120, 160, 255, 0.18);
+      --text: #dfe7ff;
+      --text-dim: #8fa0c8;
+      --accent: #33ccff;
+      --red: #ff4455;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; overflow: hidden; background: #02030a; color: var(--text); font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+
+    #gl { position: fixed; inset: 0; cursor: grab; }
+    #gl:active { cursor: grabbing; }
+
+    /* 信息面板 */
+    #panel {
+      position: fixed;
+      top: 16px; left: 16px;
+      width: 330px; max-width: calc(100vw - 32px);
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 16px 18px;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+      z-index: 10;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    #panel::-webkit-scrollbar { width: 4px; }
+    #panel::-webkit-scrollbar-thumb { background: rgba(120,160,255,0.25); border-radius: 2px; }
+
+    #title { font-size: 17px; font-weight: 700; letter-spacing: 1px; margin-bottom: 2px; }
+    #title .en { font-size: 11px; color: var(--text-dim); font-weight: 400; letter-spacing: 2px; }
+    #subtitle { font-size: 11px; color: var(--text-dim); margin: 6px 0 12px; border-bottom: 1px solid var(--panel-border); padding-bottom: 10px; }
+
+    .section { margin-bottom: 12px; }
+    .section-title { font-size: 11px; color: var(--text-dim); letter-spacing: 2px; margin-bottom: 6px; }
+
+    .coord { background: rgba(255, 255, 255, 0.04); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.06); }
+    .coord-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
+    .coord-label { font-weight: 600; }
+    .coord-land { margin-left: auto; font-size: 11px; padding: 1px 8px; border-radius: 999px; }
+    .coord-land.land { background: rgba(64, 200, 110, 0.15); color: #54e07e; }
+    .coord-land.sea { background: rgba(51, 204, 255, 0.15); color: var(--accent); }
+    .coord-val { font-family: "Consolas", "Menlo", monospace; font-size: 15px; letter-spacing: 0.5px; }
+    .coord-dms { font-family: "Consolas", "Menlo", monospace; font-size: 12px; color: var(--text-dim); }
+    .coord-near { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+
+    #stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat { background: rgba(255,255,255,0.04); border-radius: 10px; padding: 8px 10px; border: 1px solid rgba(255,255,255,0.06); }
+    .stat-k { display: block; font-size: 10px; color: var(--text-dim); letter-spacing: 1px; }
+    .stat-v { font-size: 13px; font-weight: 600; color: #cfe4ff; }
+
+    /* 底部提示 */
+    #hint {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      font-size: 11px; color: rgba(223, 231, 255, 0.55);
+      background: rgba(10, 14, 26, 0.6);
+      border: 1px solid rgba(120,160,255,0.12);
+      padding: 6px 16px; border-radius: 999px;
+      backdrop-filter: blur(8px);
+      z-index: 10;
+      white-space: nowrap;
+    }
+
+    /* 移动端：面板折叠为底部抽屉 */
+    @media (max-width: 720px) {
+      #panel {
+        top: auto; bottom: 44px; left: 8px; right: 8px;
+        width: auto; max-width: none;
+        max-height: 42vh;
+        border-radius: 12px;
+      }
+      #hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="gl"></div>
+
+  <aside id="panel">
+    <div id="title">对跖点 <span class="en">ANTIPODE</span></div>
+    <div id="subtitle">点选地球上任意位置，找出它穿过地心的正对面 —— 垂直挖洞，你会从哪冒出来？</div>
+
+    <div class="section">
+      <div class="section-title">位置</div>
+      <div id="from"></div>
+      <div id="to"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">数据</div>
+      <div id="stats"></div>
+    </div>
+  </aside>
+
+  <div id="hint">拖动旋转 · 滚轮缩放 · 点击地表定位</div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="data/data.js"></script>
+  <script src="app/GeoModule.js"></script>
+  <script src="app/DataModule.js"></script>
+  <script src="app/Render3D.js"></script>
+  <script src="app/UIModule.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
