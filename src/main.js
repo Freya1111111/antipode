@@ -17,6 +17,7 @@
   if (APP.Render3D.detectWebGL()) {
     renderer = APP.Render3D;
     APP.Render3D.init(container);
+    initAnimControls();
   } else {
     renderer = APP.Render2D;
     APP.Render2D.init(container);
@@ -24,19 +25,74 @@
     console.warn('[antipode] WebGL 不可用，已降级为 2D 地图模式');
   }
 
-  // 点选 → 定位（不转向视角）
+  // 点选 → 定位（不转向视角；动画进行中则中断）
   renderer.state.onPick = (lat, lon) => {
+    stopAnimIfRunning();
     renderer.setLocation(lat, lon, { orient: false });
   };
 
   // 定位统一入口（搜索/坐标/我的位置）→ 转向视角
   APP.UIModule.bind(renderer.state, {
     onLocate: (lat, lon, label) => {
+      stopAnimIfRunning();
       window.__lastPlace = label || null;
       renderer.setLocation(lat, lon, { orient: true });
       remember(lat, lon);
     },
   });
+
+  // ---------- 穿心动画控制（仅 3D 模式） ----------
+  let animSpeed = 1;
+  const animBtns = {};
+  function initAnimControls() {
+    APP.AnimModule.bind(APP.Render3D);
+    animBtns.play = document.getElementById('anim-play');
+    animBtns.pause = document.getElementById('anim-pause');
+    animBtns.skip = document.getElementById('anim-skip');
+    animBtns.speed = document.getElementById('anim-speed');
+
+    APP.AnimModule.onEnd = () => resetAnimBtns();
+
+    animBtns.play.addEventListener('click', () => {
+      const p = window.__currentPos;
+      if (!p) return;
+      const b = APP.GeoModule.antipode(p.lat, p.lon);
+      APP.AnimModule.play(p, b);
+      animBtns.play.disabled = true;
+      animBtns.pause.disabled = false;
+      animBtns.skip.disabled = false;
+      animBtns.speed.disabled = false;
+      animBtns.pause.textContent = '暂停';
+    });
+    animBtns.pause.addEventListener('click', () => {
+      if (APP.AnimModule.getStatus() === 'running') {
+        APP.AnimModule.pause();
+        animBtns.pause.textContent = '继续';
+      } else {
+        APP.AnimModule.resume();
+        animBtns.pause.textContent = '暂停';
+      }
+    });
+    animBtns.skip.addEventListener('click', () => APP.AnimModule.skip());
+    animBtns.speed.addEventListener('click', () => {
+      animSpeed = animSpeed === 1 ? 1.5 : animSpeed === 1.5 ? 2 : animSpeed === 2 ? 0.5 : 1;
+      APP.AnimModule.setSpeed(animSpeed);
+      animBtns.speed.textContent = `速度 ${animSpeed}x`;
+    });
+  }
+  function stopAnimIfRunning() {
+    if (APP.AnimModule.getStatus() !== 'idle') {
+      APP.AnimModule.stop();
+      resetAnimBtns();
+    }
+  }
+  function resetAnimBtns() {
+    animBtns.play.disabled = false;
+    animBtns.pause.disabled = true;
+    animBtns.skip.disabled = true;
+    animBtns.speed.disabled = true;
+    animBtns.pause.textContent = '暂停';
+  }
 
   // ---------- 初始位置：URL 参数 > localStorage > 默认北京 ----------
   const params = new URLSearchParams(location.search);
