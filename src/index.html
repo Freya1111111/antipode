@@ -27,6 +27,9 @@
 
     #gl { position: fixed; inset: 0; cursor: grab; }
     #gl:active { cursor: grabbing; }
+    /* 2D 模式独立容器（Leaflet） */
+    #map2d { position: fixed; inset: 0; display: none; cursor: grab; }
+    #map2d:active { cursor: grabbing; }
 
     /* ================= 通用 HUD 面板质感 ================= */
     .hud {
@@ -396,6 +399,8 @@
 
   <!-- 3D 画布 -->
   <div id="gl"></div>
+  <!-- 2D 地图容器（Leaflet，3D/2D 切换用） -->
+  <div id="map2d"></div>
 
   <!-- 顶栏：品牌 + 3D/2D 切换 -->
   <div id="topbar" class="hud">
