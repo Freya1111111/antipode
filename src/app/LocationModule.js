@@ -132,23 +132,152 @@ APP.LocationModule = (function () {
     return { lat: clampLat(lat), lon: normLon(lon) };
   }
 
-  // ---------- 2. 我的位置 ----------
-  function fromBrowser() {
+  // ---------- 2. 我的位置（浏览器定位失败时回退到网络 IP 多源粗略定位） ----------
+  const IP_TIMEOUT = 6000;
+  const IP_ACCURACY_GOOD = 20000; // 多源一致（互相 <120km）→ 较高可信（仍为城市级）
+  const IP_ACCURACY_POOR = 60000; // 单源/多源分歧 → 仅城市级、仅供参考
+  const IP_CLUSTER_KM = 120;      // 判定为「同一位置」的聚类半径
+
+  function geoDistanceKm(a, b) {
+    // Haversine，半径 6371km
+    const R = 6371, toRad = (d) => (d * Math.PI) / 180;
+    const dLat = toRad(b.lat - a.lat), dLon = toRad(b.lon - a.lon);
+    const s = Math.sin(dLat / 2) ** 2
+            + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+  }
+
+  // IP 多源定位：https 优先；http 源在 https 页面会被 Mixed-Content 拦截，故仅在 http 场景启用
+  function ipProviders() {
+    return [
+      {
+        name: 'ipwho.is',
+        getURL: () => 'https://ipwho.is/',
+        pick: (j) => j && j.success !== false && isFinite(j.latitude) && isFinite(j.longitude)
+          ? { lat: +j.latitude, lon: +j.longitude, city: j.city, ip: j.ip || '', isV6: String(j.ip || '').includes(':') }
+          : null,
+      },
+      {
+        name: 'ipinfo.io',
+        getURL: () => 'https://ipinfo.io/json',
+        pick: (j) => j && j.loc && /^[\-\d.,]+$/.test(j.loc)
+          ? (() => { const [la, lo] = j.loc.split(',').map(Number);
+              if (isFinite(la) && isFinite(lo) && la >= -90 && la <= 90 && lo >= -180 && lo <= 180) {
+                return { lat: la, lon: lo, city: j.city, ip: j.ip || '', isV6: String(j.ip || '').includes(':') };
+              }
+              return null; })()
+          : null,
+      },
+      {
+        // 免费版仅支持 http（https 会触发 Mixed-Content），仅 http 页面使用，作为额外交叉校验
+        name: 'ip-api.com',
+        getURL: () => (location.protocol === 'https:' ? null : 'http://ip-api.com/json/?fields=status,country,regionName,city,lat,lon,isp,query,timezone'),
+        pick: (j) => j && j.status === 'success' && isFinite(j.lat) && isFinite(j.lon)
+          ? { lat: +j.lat, lon: +j.lon, city: j.city, ip: j.query || '', isV6: String(j.query || '').includes(':') }
+          : null,
+      },
+      {
+        name: 'ip.sb',
+        getURL: () => 'https://api.ip.sb/geoip',
+        pick: (j) => j && isFinite(j.latitude) && isFinite(j.longitude)
+          ? { lat: +j.latitude, lon: +j.longitude, city: j.city, ip: j.ip || '', isV6: String(j.ip || '').includes(':') }
+          : null,
+      },
+    ];
+  }
+
+  async function ipFetch(provider) {
+    const url = provider.getURL();
+    if (!url) return null;
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), IP_TIMEOUT);
+      const resp = await fetch(url, { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (!resp.ok) return null;
+      const j = await resp.json();
+      const p = provider.pick(j);
+      if (p && p.lat >= -90 && p.lat <= 90 && p.lon >= -180 && p.lon <= 180) return { ...p, name: provider.name };
+      return null;
+    } catch (e) { return null; }
+  }
+
+  // 多源聚类合并：排除 IPv6（IPv6 地理定位通常极差），优先取彼此接近的簇；无一致簇时用中位数并标低可信
+  function mergeIps(points) {
+    const noV6 = points.filter((p) => !p.isV6);
+    const pool = noV6.length ? noV6 : points;
+    if (!pool.length) return null;
+
+    let best = null, bestN = 0;
+    for (const p of pool) {
+      const group = pool.filter((q) => geoDistanceKm(p, q) <= IP_CLUSTER_KM);
+      if (group.length > bestN) { bestN = group.length; best = group; }
+    }
+    if (best && bestN >= 2) {
+      const lat = best.reduce((s, q) => s + q.lat, 0) / bestN;
+      const lon = best.reduce((s, q) => s + q.lon, 0) / bestN;
+      return { lat, lon, confidence: Math.min(1, bestN / pool.length + 0.1), sources: bestN, accuracy: IP_ACCURACY_GOOD };
+    }
+
+    // 无一致簇（移动网络 IP 常被各库判到不同城市）→ 用中位数，标注低可信，引导用户点击地图微调
+    const lats = pool.map((p) => p.lat).sort((a, b) => a - b);
+    const lons = pool.map((p) => p.lon).sort((a, b) => a - b);
+    const mid = (arr) => arr[Math.floor(arr.length / 2)];
+    return { lat: mid(lats), lon: mid(lons), confidence: 0.25, sources: pool.length, accuracy: IP_ACCURACY_POOR };
+  }
+
+  async function ipLocate() {
+    const results = await Promise.all(ipProviders().map(ipFetch));
+    const points = results.filter(Boolean);
+    if (!points.length) return null;
+    const m = mergeIps(points);
+    if (!m) return null;
+    const high = m.confidence >= 0.5;
+    return {
+      lat: m.lat, lon: m.lon,
+      accuracy: m.accuracy, source: 'IP',
+      confidence: m.confidence, sources: m.sources,
+      note: high
+        ? `网络定位（${m.sources} 个源一致，城市级）`
+        : `网络定位（仅城市级，多源分歧·点击地图微调）`,
+    };
+  }
+
+  // 基于 watchPosition 收敛：等待精度最好的一次（GPS/基站/Wi-Fi 混合），避免一次粗读数直接命中
+  function getBetterPosition() {
     return new Promise((resolve) => {
-      if (!navigator.geolocation) return resolve({ error: '当前浏览器不支持定位' });
-      navigator.geolocation.getCurrentPosition(
-        (pos) => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude, accuracy: pos.coords.accuracy }),
-        (err) => {
-          const msg = {
-            1: '定位被拒绝：请在浏览器地址栏允许位置权限',
-            2: '定位失败：无法获取当前位置',
-            3: '定位超时，请重试',
-          }[err.code] || '定位失败';
-          resolve({ error: msg });
+      if (!navigator.geolocation) return resolve({ unsupported: true });
+      let best = null, done = false, watchId = null, code = null;
+      const finish = (r) => { if (done) return; done = true; if (watchId !== null) navigator.geolocation.clearWatch(watchId); resolve(r); };
+      const timer = setTimeout(() => finish(best || { code: code || 3 }), 9000); // 总超时 9s
+      watchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          const c = pos.coords;
+          if (!isFinite(c.latitude) || !isFinite(c.longitude)) return;
+          const acc = isFinite(c.accuracy) ? c.accuracy : Infinity;
+          if (!best || acc < best.accuracy) best = { lat: c.latitude, lon: c.longitude, accuracy: acc };
+          if (best.accuracy <= 100) finish(best); // 精度足够立即收束
         },
-        { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }
+        (err) => { code = err && err.code; clearTimeout(timer); finish(best || { code: code || 2 }); },
+        { enableHighAccuracy: true, timeout: 7000, maximumAge: 0 }
       );
     });
+  }
+
+  async function fromBrowser() {
+    // 1) 浏览器/系统定位（最准，GPS/基站/Wi-Fi 混合），失败则降级
+    const g = await getBetterPosition();
+    if (g && isFinite(g.lat)) return { ...g, source: 'GPS' };
+    // 2) 网络 IP 多源粗略定位（城市级）兜底
+    const ip = await ipLocate();
+    if (ip) return ip;
+    // 3) 都失败 → 明确错误
+    const msg = (g && g.code) ? {
+      1: '定位被拒绝：请在浏览器地址栏允许位置权限',
+      2: '定位失败：无法获取当前位置（桌面端常因无 GPS 或系统定位未开启）',
+      3: '定位超时，请重试',
+    }[g.code] : '当前浏览器不支持定位';
+    return { error: msg || '定位失败' };
   }
 
   // ---------- 3. 地名搜索（内置 + 在线增强） ----------
