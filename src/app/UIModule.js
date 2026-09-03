@@ -70,7 +70,12 @@ APP.UIModule = (function () {
       const r = await L().fromBrowser();
       btn.disabled = false; btn.textContent = '📡 我的位置';
       if (r.error) { showError(r.error); return; }
-      fireLocate(r.lat, r.lon, `我的位置（精度约 ${Math.round(r.accuracy || 0)}m）`);
+      const label = r.source === 'IP'
+        ? (r.confidence >= 0.5
+            ? '我的位置（网络定位·城市级，多源一致）'
+            : '我的位置（网络定位·仅城市级，多源分歧，点击地图可微调）')
+        : `我的位置（精度约 ${Math.round(r.accuracy || 0)}m）`;
+      fireLocate(r.lat, r.lon, label);
     });
 
     // 分享链接（URL 由 main 通过 APP.UIModule.onShare 提供）
