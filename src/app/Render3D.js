@@ -13,9 +13,8 @@ APP.Render3D = (function () {
 
   const TEX_LON_OFFSET_DEG = 0;
   const TEX_V_FLIP = false;
-  // 夜光贴图（three-globe 源）与主贴图（Blue Marble）经度基准不同：0.5 = 偏移 180°
-  // 若夜光灯光位置与陆地错位，调整此值（0 或 0.5 二选一）
-  const NIGHT_LON_OFFSET = 0.5;
+  // 夜光贴图（three-globe 源）与 three.js 球 UV 对齐；镜像修正后无需偏移
+  const NIGHT_LON_OFFSET = 0;
   const EARTH_R = 1.0;
   const CAM_DEFAULT_R = 2.6;
   const CAM_MIN_R = 1.35;
@@ -30,10 +29,12 @@ APP.Render3D = (function () {
   const COLOR = { me: 0xffb054, antipode: 0x4fd2ff, city: 0x9b8cff };
 
   let renderer, scene, camera, earthGroup, earthMesh, atmosphere;
+  let sunDir;                    // 平行光方向（夜光 shader 注入用）
   let cloudMesh;
   let pointsGroup, arcsGroup, hitMeshes = [];
   let mePointG, antiPointG, arcLink = null;
   let arcMatLink = null;
+  let arcMeshes = [];        // 城市链路 mesh 列表（me → 各城市）
   let raycaster, clock;
   let cameraDriver = null;
   let hoveredPoint = null;
@@ -55,31 +56,6 @@ APP.Render3D = (function () {
     onReady: null,         // 主纹理加载完成（隐藏 loader）
   };
 
-  // ---------- 纹理加载诊断（临时排查用，定位后删除） ----------
-  const diagEl = (() => {
-    const d = document.createElement('div');
-    d.id = 'tex-diag';
-    d.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:999;font:11px Consolas,monospace;color:#7fdbff;background:rgba(0,0,0,0.75);padding:6px 10px;border-radius:6px;max-width:70vw;white-space:pre-wrap;pointer-events:none;';
-    document.body.appendChild(d);
-    return d;
-  })();
-  function diag(msg) {
-    diagEl.textContent += msg + '\n';
-    console.log('[tex-diag]', msg);
-  }
-  function trackTex(el, label) {
-    el.onload = () => diag(`✓ ${label} ${el.naturalWidth || ''}×${el.naturalHeight || ''}`);
-    el.onerror = () => diag(`✗ ${label} 加载失败: ${el.src}`);
-  }
-
-  // 全局错误捕获：任何异常显示到诊断条（定位 init 中断）
-  window.addEventListener('error', (e) => {
-    diag('❗ 异常: ' + (e.message || (e.error && e.error.message) || 'unknown'));
-  });
-  window.addEventListener('unhandledrejection', (e) => {
-    diag('❗ promise: ' + ((e.reason && e.reason.message) || e.reason || 'unknown'));
-  });
-
   // ---------- 初始化 ----------
   function init(container) {
     try {
@@ -97,6 +73,7 @@ APP.Render3D = (function () {
 
       buildStarfield();
       buildEarth();
+      buildClouds();
       buildLights();
       buildAtmosphere();
       buildPoints();
@@ -105,44 +82,26 @@ APP.Render3D = (function () {
       window.addEventListener('resize', () => resize(container));
 
       animate();
-      diag('✓ init 完成，渲染循环启动');
       return { renderer, scene, camera };
     } catch (err) {
-      diag('❗ init 异常: ' + err.message);
-      diag((err.stack || '').split('\n').slice(0, 4).join('\n'));
       throw err;
     }
   }
 
-  // ---------- 星空：scene.background + 稀疏提亮（只留星点，压掉暗噪） ----------
+  // ---------- 星空：内翻大球贴 night-sky，压暗星点（参照 antipode-globe.html） ----------
   function buildStarfield() {
-    scene.background = new THREE.Color(0x020409);
+    scene.background = new THREE.Color(0x020409);   // 兜底深空黑
     const img = new Image();
-    trackTex(img, 'night-sky.png');
     img.onload = () => {
-      const c = document.createElement('canvas');
-      c.width = img.naturalWidth || 2048;
-      c.height = img.naturalHeight || 1024;
-      const ctx = c.getContext('2d');
-      ctx.drawImage(img, 0, 0, c.width, c.height);
-      const data = ctx.getImageData(0, 0, c.width, c.height);
-      const px = data.data;
-      for (let i = 0; i < px.length; i += 4) {
-        const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
-        if (lum > 90) {
-          // 真星点：提亮并带光晕扩散
-          px[i] = Math.min(255, px[i] * 3.5);
-          px[i + 1] = Math.min(255, px[i + 1] * 3.5);
-          px[i + 2] = Math.min(255, px[i + 2] * 3.5);
-        } else {
-          px[i] = px[i + 1] = px[i + 2] = 0; // 暗噪压黑，保持稀疏
-        }
-      }
-      ctx.putImageData(data, 0, 0);
-      const t = new THREE.CanvasTexture(c);
-      t.mapping = THREE.EquirectangularReflectionMapping;
-      scene.background = t;
-      diag('✓ 星空背景已设置（稀疏提亮）');
+      const skyTex = new THREE.Texture(img);
+      skyTex.encoding = THREE.sRGBEncoding; // 关键：night-sky 是 sRGB，解码后暗空才纯净（否则灰蒙蒙、星点糊成一片）
+      skyTex.needsUpdate = true;                    // r148: 普通 Texture 不显式上传则采样为黑
+      const sky = new THREE.Mesh(
+        new THREE.SphereGeometry(90, 48, 48),
+        new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, depthWrite: false })
+      );
+      sky.material.color = new THREE.Color(0x8a93b8);   // 压暗星点，保持高级感
+      scene.add(sky);
     };
     img.src = 'assets/night-sky.png';
   }
@@ -161,25 +120,52 @@ APP.Render3D = (function () {
     earthMesh = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R, 96, 96), mat);
     earthGroup.add(earthMesh);
 
+    // 昼夜混合：背阳面亮夜光（参照 antipode-globe.html:411-421）
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uSunDir = { value: sunDir };
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform vec3 uSunDir;')
+        .replace('#include <emissivemap_fragment>',
+          `#include <emissivemap_fragment>
+           // 向阳面 dayNight≈0 压暗灯光，背阳面≈1 亮起（1-smoothstep 等价于原型的反边写法）
+           float dayNight = 1.0 - smoothstep(-0.25, 0.12, dot(normalize(vNormal), normalize(uSunDir)));
+           totalEmissiveRadiance *= dayNight;`);
+    };
+
     // 卫星贴图（写实）+ 法线
     const img = new Image();
-    trackTex(img, 'earth.jpg(主贴图)');
     img.onload = () => {
-      diag('→ earth.jpg onload 触发，开始替换贴图');
       const sat = new THREE.Texture(img);
       sat.encoding = THREE.sRGBEncoding;
       applyTextureAlignment(sat);
+      sat.needsUpdate = true;   // r148: 普通 Texture 不显式上传则 GPU 采样为黑
       mat.map = sat;
       mat.needsUpdate = true;
       const bump = new Image();
-      trackTex(bump, 'earth_bump.jpg');
       bump.onload = () => {
         const b = new THREE.Texture(bump);
+        b.needsUpdate = true;   // 同上，法线贴图也需显式上传
         mat.bumpMap = b;
         mat.bumpScale = 0.06;
         mat.needsUpdate = true;
       };
       bump.src = 'assets/earth_bump.jpg';
+      // 夜光（背阳面城市灯光）
+      const nightImg = new Image();
+      nightImg.onload = () => {
+        const nt = new THREE.Texture(nightImg);
+        nt.encoding = THREE.sRGBEncoding;
+        if (NIGHT_LON_OFFSET) {
+          nt.offset.x = NIGHT_LON_OFFSET;
+          nt.wrapS = THREE.RepeatWrapping;
+        }
+        nt.needsUpdate = true; // r148 必须显式上传
+        mat.emissiveMap = nt;
+        mat.emissive = new THREE.Color(0xffd9a0);
+        mat.emissiveIntensity = night.on ? 1.25 : 0;
+        mat.needsUpdate = true;
+      };
+      nightImg.src = 'assets/earth_night.jpg';
       if (state.onReady) state.onReady();
     };
     img.src = 'assets/earth.jpg';
@@ -218,11 +204,28 @@ APP.Render3D = (function () {
     }
   }
 
+  /** 云层：半透明云球壳，缓慢漂移（贴图自带透明通道，参照 antipode-globe.html:432-444） */
+  function buildClouds() {
+    const img = new Image();
+    img.onload = () => {
+      const t = new THREE.Texture(img);
+      t.encoding = THREE.sRGBEncoding;
+      t.needsUpdate = true; // r148 必须显式上传
+      cloudMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(EARTH_R * 1.012, 96, 96),
+        new THREE.MeshPhongMaterial({ map: t, transparent: true, opacity: 0.38, depthWrite: false })
+      );
+      earthGroup.add(cloudMesh);
+    };
+    img.src = 'assets/earth_clouds.png';
+  }
+
   function buildLights() {
     // 回退到已验证的打光：环境光 + 暖白平行光
     scene.add(new THREE.AmbientLight(0x404860, 0.7));
     const sun = new THREE.DirectionalLight(0xffffff, 1.4);
     sun.position.set(3, 1.5, 2);
+    sunDir = sun.position.clone().normalize(); // 夜光 shader 注入用，与光源同向
     scene.add(sun);
   }
 
@@ -351,17 +354,29 @@ APP.Render3D = (function () {
   }
 
   // ---------- 对跖链路：Me → 对跖点 流光弧线 ----------
+  /** 对跖/城市链路弧线：沿大圆插值，恒定抬升保证不穿入地球；
+   *  对跖(va≈-vb)时叉积轴退化，改用垂直于 va 的任意轴，保证弧线稳定成型。 */
   function makeArcCurve(a, b) {
     const v1 = G().latLonToVec3(a.lat, a.lon);
     const v2 = G().latLonToVec3(b.lat, b.lon);
     const va = new THREE.Vector3(v1.x, v1.y, v1.z);
     const vb = new THREE.Vector3(v2.x, v2.y, v2.z);
     const angle = va.angleTo(vb);
-    const alt = EARTH_R * (0.06 + angle * 0.22);
-    const mid = va.clone().add(vb).multiplyScalar(0.5).normalize().multiplyScalar(EARTH_R + alt);
-    const c1 = va.clone().lerp(mid, 0.55).normalize().multiplyScalar(EARTH_R + alt * 0.72);
-    const c2 = vb.clone().lerp(mid, 0.55).normalize().multiplyScalar(EARTH_R + alt * 0.72);
-    return new THREE.CubicBezierCurve3(va, c1, c2, vb);
+    let axis = new THREE.Vector3().crossVectors(va, vb);
+    if (axis.lengthSq() < 1e-8) {
+      const ref = Math.abs(va.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+      axis = new THREE.Vector3().crossVectors(va, ref).normalize();
+    } else axis.normalize();
+    const peak = EARTH_R * (0.01 + Math.min(angle, Math.PI) * 0.035);   // 中部拱起（弧度适中偏小）
+    const pts = [];
+    const N = 64;
+    for (let i = 0; i <= N; i++) {
+      const t = i / N;
+      const p = va.clone().applyAxisAngle(axis, angle * t);
+      p.multiplyScalar(EARTH_R + 0.015 + peak * Math.sin(Math.PI * t));
+      pts.push(p);
+    }
+    return new THREE.CatmullRomCurve3(pts);
   }
 
   function buildLink() {
@@ -398,6 +413,28 @@ APP.Render3D = (function () {
     );
     arcLink.visible = false;
     arcsGroup.add(arcLink);
+
+    // 城市链路：me → 全部 top 城市（共享流光材质，参照 antipode-globe 通信网络）
+    rebuildCityArcs({ lat: 39.9042, lon: 116.4074 });
+  }
+
+  /** 城市链路：me → 各城市，起点随定位重建 */
+  function rebuildCityArcs(me) {
+    for (const m of arcMeshes) {
+      arcsGroup.remove(m);
+      if (m.geometry) m.geometry.dispose();
+    }
+    arcMeshes.length = 0;
+    const cities = D().topCities(CITY_COUNT);
+    for (const c of cities) {
+      const mesh = new THREE.Mesh(
+        new THREE.TubeGeometry(makeArcCurve(me, c), 72, 0.0022, 8, false),
+        arcMatLink
+      );
+      mesh.visible = false;
+      arcsGroup.add(mesh);
+      arcMeshes.push(mesh);
+    }
   }
 
   // ---------- 交互 ----------
@@ -522,13 +559,8 @@ APP.Render3D = (function () {
   }
 
   // ---------- 动画帧 ----------
-  let firstFrameDiag = false;
   function animate() {
     requestAnimationFrame(animate);
-    if (!firstFrameDiag) {
-      firstFrameDiag = true;
-      diag('✓ 渲染循环运行中（第1帧）');
-    }
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = clock.elapsedTime;
     updateCamera(dt);
@@ -578,11 +610,15 @@ APP.Render3D = (function () {
     antiPointG.visible = true;
     mePointG.userData.point = { ...mePointG.userData.point, lat, lon };
     antiPointG.userData.point = { ...antiPointG.userData.point, lat: b.lat, lon: b.lon };
+    // 标签沿“球心→该点”法线方向向外偏移；定位点会变，必须重新定向，否则标签方向错乱/被球体遮挡
+    mePointG.userData.label.position.copy(new THREE.Vector3(va.x, va.y, va.z).normalize().multiplyScalar(0.075));
+    antiPointG.userData.label.position.copy(new THREE.Vector3(vb.x, vb.y, vb.z).normalize().multiplyScalar(0.075));
 
     // 对跖链路弧线随定位重建
     if (arcLink && arcLink.geometry) arcLink.geometry.dispose();
     arcLink.geometry = new THREE.TubeGeometry(makeArcCurve(a, b), 72, 0.0022, 8, false);
     arcLink.visible = arcsOn.on;
+    rebuildCityArcs(a);
 
     if (o.orient !== false) {
       const dir = new THREE.Vector3(va.x, va.y, va.z);
@@ -594,6 +630,7 @@ APP.Render3D = (function () {
       idleTimer = 0;
     }
     state.hasLocation = true;
+    for (const m of arcMeshes) m.visible = arcsOn.on;
     if (state.onLocate) state.onLocate(a, b);
   }
 
@@ -608,6 +645,7 @@ APP.Render3D = (function () {
   function setArcsVisible(v) {
     arcsOn.on = !!v;
     if (arcLink) arcLink.visible = v && state.hasLocation;
+    for (const m of arcMeshes) m.visible = v && state.hasLocation;
   }
   function setLabelsVisible(v) {
     labelsOn.on = !!v;
