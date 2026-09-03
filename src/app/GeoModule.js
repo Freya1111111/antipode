@@ -80,15 +80,15 @@ APP.GeoModule = (function () {
     const sPhi = Math.sin(phi);
     const x = sPhi * Math.cos(theta);
     const y = Math.cos(phi);
-    const z = sPhi * Math.sin(theta);
+    const z = -sPhi * Math.sin(theta);    // z 取负：与 three.js 球体贴图 UV 对齐（否则左右镜像，标签与贴图错位）
     if (out) { out.set(x, y, z); return out; }
     return { x, y, z };
   }
 
-  /** 3D 单位向量 → 经纬度 */
+  /** 3D 单位向量 → 经纬度（与 latLonToVec3 互逆） */
   function vec3ToLatLon(v) {
     const lat = toDeg(Math.asin(Math.max(-1, Math.min(1, v.y))));
-    const lon = normLon(toDeg(Math.atan2(v.z, v.x)));
+    const lon = normLon(toDeg(Math.atan2(-v.z, v.x)));
     return { lat, lon };
   }
 
@@ -154,6 +154,6 @@ APP.GeoModule = (function () {
   return {
     R, normLon, clampLat, antipode,
     chordKm, surfaceKm, timeOffsetHours, dms,
-    latLonToVec3, vec3ToLatLon,
+    latLonToVec3, vec3ToLatLon, greatCircleSegments,
   };
 })();
