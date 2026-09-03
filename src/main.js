@@ -50,14 +50,16 @@
   function setMode(m) {
     if (m === '3d' && !webglOK) return;
     if (m === '2d') initRender2D();
+    renderer = m === '3d' ? APP.Render3D : APP.Render2D; // 切回 3D 时恢复 Render3D，避免后续定位误走 2D
     mode = m;
     document.getElementById('mode-3d').classList.toggle('active', m === '3d');
     document.getElementById('mode-2d').classList.toggle('active', m === '2d');
-    container.style.display = m === '3d' ? '' : 'none';
-    map2d.style.display = m === '2d' ? '' : 'none';
+    container.style.display = m === '3d' ? 'block' : 'none';
+    map2d.style.display = m === '2d' ? 'block' : 'none'; // block 而非 ''：覆盖 #map2d 的 CSS display:none
     if (m === '2d') {
       setTimeout(() => {
         const p = window.__currentPos || start;
+        window.dispatchEvent(new Event('resize')); // Leaflet 在容器可见后重算尺寸
         APP.Render2D.setLocation(p.lat, p.lon, { orient: true });
       }, 60);
     }
