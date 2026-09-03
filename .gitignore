@@ -1,13 +1,17 @@
-# æ„å»ºç¼“å­˜
+# ¹¹½¨»º´æ
 .npm-cache/
 node_modules/
 
-# ç³»ç»Ÿæ–‡ä»¶
+# ÏµÍ³ÎÄ¼ş
 Thumbs.db
 .DS_Store
 
-# ä¸´æ—¶ä»¤ç‰Œï¼ˆk3/devProjects å¹³å°ï¼‰
+# ÁÙÊ±ÁîÅÆ£¨k3/devProjects Æ½Ì¨£©
 .tmp-token
 
 # ±¾µØ¹¤¾ßÄ¿Â¼
 .workbuddy/
+
+# CDP Õï¶Ï²ĞÁô£¨tools/diag-*.mjs ÔËĞĞÊ±Éú³É£©
+.chrome-diag/
+.shot*.png

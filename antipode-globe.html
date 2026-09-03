@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANTIPODE · 对跖点指挥台</title>
+<style>
+  /* ================= 设计变量：深蓝 / 黑 / 橙金 / 白 ================= */
+  :root {
+    --bg: #020409;
+    --panel: rgba(9, 13, 26, 0.72);
+    --panel-border: rgba(110, 150, 255, 0.16);
+    --text: #e6ecff;
+    --text-dim: #7f8db3;
+    --gold: #ffb054;        /* 橙金：Me / 主点位 */
+    --violet: #9b8cff;      /* 蓝紫：城市点位 */
+    --cyan: #4fd2ff;        /* 青蓝：对跖点 / 强调 */
+    --hairline: rgba(255, 255, 255, 0.07);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #gl, #map2d { position: fixed; inset: 0; }
+  #gl { cursor: grab; }
+  #gl:active { cursor: grabbing; }
+  #map2d { display: none; cursor: grab; }
+
+  /* ================= 通用 HUD 面板质感：深色半透明 + 磨砂 ================= */
+  .hud {
+    position: fixed; z-index: 10;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+
+  /* ---------- 顶部：品牌 + 3D/2D 切换（左上） ---------- */
+  #topbar {
+    top: 18px; left: 18px;
+    display: flex; align-items: center; gap: 14px;
+    padding: 10px 14px;
+  }
+  #brand { line-height: 1.2; user-select: none; }
+  #brand .zh { font-size: 14px; font-weight: 700; letter-spacing: 2px; }
+  #brand .en { font-size: 9px; color: var(--text-dim); letter-spacing: 3px; }
+  .seg {
+    display: flex; padding: 3px; gap: 3px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+  }
+  .seg button {
+    border: none; background: transparent; color: var(--text-dim);
+    font-size: 12px; font-weight: 600; letter-spacing: 1px;
+    padding: 5px 16px; border-radius: 999px; cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .seg button.active {
+    background: linear-gradient(135deg, rgba(79,210,255,0.22), rgba(155,140,255,0.22));
+    color: #fff;
+    box-shadow: 0 0 12px rgba(79,210,255,0.25), inset 0 0 0 1px rgba(120,180,255,0.35);
+  }
+
+  /* ---------- 顶部右：状态芯片 ---------- */
+  #status {
+    top: 18px; right: 18px;
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px;
+    font-family: Consolas, Menlo, monospace;
+    font-size: 11px; color: var(--text-dim); letter-spacing: 1px;
+    user-select: none;
+  }
+  #status .live {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #3ddc84; box-shadow: 0 0 8px #3ddc84;
+    animation: blink 2.4s ease-in-out infinite;
+  }
+  @keyframes blink { 50% { opacity: 0.35; } }
+  #status b { color: var(--text); font-weight: 600; }
+
+  /* ---------- 左下：图例面板 ---------- */
+  #legend {
+    left: 18px; bottom: 18px;
+    padding: 12px 16px 13px;
+    font-size: 11px;
+    min-width: 168px;
+    user-select: none;
+  }
+  #legend h4 {
+    font-size: 10px; font-weight: 600; color: var(--text-dim);
+    letter-spacing: 3px; margin-bottom: 9px;
+  }
+  .lg-row { display: flex; align-items: center; gap: 9px; padding: 3.5px 0; color: #c3cdec; }
+  .lg-dot { width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 7px currentColor; background: currentColor; }
+  .lg-line { width: 22px; height: 0; border-top: 2px solid; border-radius: 2px; }
+  .lg-line.flow { border-image: linear-gradient(90deg, var(--gold), var(--violet)) 1; box-shadow: 0 0 6px rgba(255,176,84,0.5); }
+  .lg-line.idle { border-top-style: dashed; border-color: rgba(160,175,220,0.4); }
+
+  /* ---------- 底部中：圆形图标按钮排 ---------- */
+  #dock {
+    left: 50%; bottom: 18px; transform: translateX(-50%);
+    display: flex; gap: 10px; padding: 9px 12px; border-radius: 999px;
+  }
+  .dock-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--hairline);
+    color: var(--text-dim);
+    font-size: 15px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.22s ease;
+    position: relative;
+  }
+  .dock-btn:hover { color: #fff; border-color: rgba(120,180,255,0.4); box-shadow: 0 0 14px rgba(79,210,255,0.2); }
+  .dock-btn.on {
+    color: var(--cyan);
+    background: rgba(79,210,255,0.12);
+    border-color: rgba(79,210,255,0.45);
+    box-shadow: 0 0 14px rgba(79,210,255,0.28), inset 0 0 8px rgba(79,210,255,0.12);
+  }
+  /* 按钮气泡提示 */
+  .dock-btn::after {
+    content: attr(data-tip);
+    position: absolute; bottom: calc(100% + 9px); left: 50%; transform: translateX(-50%);
+    background: rgba(10, 15, 30, 0.95); border: 1px solid var(--panel-border);
+    color: var(--text); font-size: 10px; letter-spacing: 1px;
+    padding: 4px 10px; border-radius: 6px; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity 0.18s;
+  }
+  .dock-btn:hover::after { opacity: 1; }
+
+  /* ---------- 右下：开关组 ---------- */
+  #switches {
+    right: 18px; bottom: 18px;
+    padding: 12px 16px;
+    display: flex; flex-direction: column; gap: 10px;
+    font-size: 11px; color: #c3cdec;
+    user-select: none;
+  }
+  .sw-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .switch {
+    width: 34px; height: 19px; border-radius: 999px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid var(--hairline);
+    cursor: pointer; position: relative;
+    transition: background 0.25s;
+    flex: none;
+  }
+  .switch::before {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: 13px; height: 13px; border-radius: 50%;
+    background: #8fa0c8; transition: all 0.25s ease;
+  }
+  .switch.on { background: rgba(79,210,255,0.3); border-color: rgba(79,210,255,0.5); }
+  .switch.on::before { left: 17px; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+
+  /* ---------- 点位信息浮卡（悬浮/点击点位） ---------- */
+  #tip {
+    position: fixed; z-index: 20; display: none;
+    pointer-events: none;
+    background: rgba(8, 12, 24, 0.9);
+    border: 1px solid rgba(120,180,255,0.3);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 11px; line-height: 1.6;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.5);
+  }
+  #tip .t-name { font-size: 13px; font-weight: 700; letter-spacing: 1px; }
+  #tip .t-coord { font-family: Consolas, Menlo, monospace; color: var(--text-dim); }
+
+  /* ---------- 加载遮罩 ---------- */
+  #loader {
+    position: fixed; inset: 0; z-index: 100;
+    background: var(--bg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; transition: opacity 0.8s ease;
+  }
+  #loader.hide { opacity: 0; pointer-events: none; }
+  #loader .ring {
+    width: 46px; height: 46px; border-radius: 50%;
+    border: 2px solid rgba(79,210,255,0.15);
+    border-top-color: var(--cyan);
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #loader .txt { font-size: 11px; color: var(--text-dim); letter-spacing: 4px; }
+
+  /* ---------- 底部操作提示 ---------- */
+  #hint {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    z-index: 5; font-size: 10px; letter-spacing: 2px; color: rgba(230,236,255,0.4);
+    pointer-events: none; transition: opacity 0.5s;
+  }
+
+  @media (max-width: 760px) {
+    #legend, #switches { display: none; }
+    #status { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 3D 画布 / 2D 画布 -->
+<div id="gl"></div>
+<canvas id="map2d"></canvas>
+
+<!-- 顶部左：品牌 + 3D/2D 切换 -->
+<div id="topbar" class="hud">
+  <div id="brand">
+    <div class="zh">对跖点指挥台</div>
+    <div class="en">ANTIPODE CONTROL</div>
+  </div>
+  <div class="seg">
+    <button id="mode-3d" class="active">3D</button>
+    <button id="mode-2d">2D</button>
+  </div>
+</div>
+
+<!-- 顶部右：状态 -->
+<div id="status" class="hud">
+  <span class="live"></span>
+  <span>LINK <b>ONLINE</b></span>
+  <span id="clock">--:--:--</span>
+  <span>NODE <b id="node-count">0</b></span>
+</div>
+
+<!-- 左下：图例 -->
+<div id="legend" class="hud">
+  <h4>图例 LEGEND</h4>
+  <div class="lg-row"><i class="lg-dot" style="color:var(--gold)"></i>Me · 当前位置</div>
+  <div class="lg-row"><i class="lg-dot" style="color:var(--cyan)"></i>对跖点 · 地心正对面</div>
+  <div class="lg-row"><i class="lg-dot" style="color:var(--violet)"></i>城市节点</div>
+  <div style="height:1px;background:var(--hairline);margin:7px 0"></div>
+  <div class="lg-row"><i class="lg-line flow"></i>通信链路 · 活跃</div>
+  <div class="lg-row"><i class="lg-line idle"></i>通信链路 · 静默</div>
+</div>
+
+<!-- 底部中：圆形功能按钮 -->
+<div id="dock" class="hud">
+  <button class="dock-btn on" id="btn-spin"  data-tip="自动旋转">⟳</button>
+  <button class="dock-btn on" id="btn-arcs"  data-tip="连线显示">⌁</button>
+  <button class="dock-btn on" id="btn-label" data-tip="标签显示">🏷</button>
+  <button class="dock-btn"    id="btn-reset" data-tip="重置视角">◎</button>
+  <button class="dock-btn"    id="btn-full"  data-tip="全屏">⛶</button>
+</div>
+
+<!-- 右下：开关 -->
+<div id="switches" class="hud">
+  <div class="sw-row"><span>夜间城市灯光</span><div class="switch on" id="sw-night"></div></div>
+  <div class="sw-row"><span>大气辉光</span><div class="switch on" id="sw-atmo"></div></div>
+</div>
+
+<!-- 悬浮信息卡 -->
+<div id="tip"></div>
+
+<!-- 加载遮罩 -->
+<div id="loader">
+  <div class="ring"></div>
+  <div class="txt">正在接入卫星影像 …</div>
+</div>
+
+<div id="hint">拖动旋转 · 滚轮缩放 · 点击地表重新定位 Me</div>
+
+<!-- Three.js（CDN，全局 THREE） -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+'use strict';
+
+/* =====================================================================
+ * 0. 模拟数据 —— 后续替换成真实数据时只需改动这一段
+ *    type: 'me' 当前位置 | 'antipode' 对跖点(自动计算) | 'city' 城市节点
+ *    links.status: 'active' 活跃(流光) | 'idle' 静默(暗)
+ * ===================================================================== */
+const MOCK = {
+  me: { id: 'me', name: 'Me', lat: 39.9042, lon: 116.4074, type: 'me' },
+  points: [
+    { id: 'nyc',  name: 'New York',  lat: 40.7128,  lon: -74.0060,  type: 'city' },
+    { id: 'lon',  name: 'London',    lat: 51.5074,  lon: -0.1278,   type: 'city' },
+    { id: 'tyo',  name: 'Tokyo',     lat: 35.6762,  lon: 139.6503,  type: 'city' },
+    { id: 'syd',  name: 'Sydney',    lat: -33.8688, lon: 151.2093,  type: 'city' },
+    { id: 'sin',  name: 'Singapore', lat: 1.3521,   lon: 103.8198,  type: 'city' },
+    { id: 'sfo',  name: 'San Francisco', lat: 37.7749, lon: -122.4194, type: 'city' },
+    { id: 'dub',  name: 'Dubai',     lat: 25.2048,  lon: 55.2708,   type: 'city' },
+  ],
+  // from/to 引用 points 的 id；'antipode' 为运行时自动生成的对跖点
+  links: [
+    { from: 'me', to: 'antipode', status: 'active' },
+    { from: 'me', to: 'nyc', status: 'active' },
+    { from: 'me', to: 'lon', status: 'active' },
+    { from: 'me', to: 'tyo', status: 'active' },
+    { from: 'nyc', to: 'lon', status: 'active' },
+    { from: 'tyo', to: 'syd', status: 'idle'   },
+    { from: 'sin', to: 'dub', status: 'idle'   },
+    { from: 'sfo', to: 'nyc', status: 'active' },
+  ],
+};
+
+/* 点位配色（与图例一致） */
+const TYPE_COLOR = {
+  me:       0xffb054,   // 橙金
+  antipode: 0x4fd2ff,   // 青蓝
+  city:     0x9b8cff,   // 蓝紫
+};
+
+/* =====================================================================
+ * 1. 基础常量与工具
+ * ===================================================================== */
+const EARTH_R   = 1.0;
+const CAM_NEAR  = 1.45, CAM_FAR = 7.5, CAM_HOME = 2.9;
+const TEX_BASE  = 'https://unpkg.com/three-globe/example/img/';
+const TEX = {
+  day:    TEX_BASE + 'earth-blue-marble.jpg',   // 白天卫星影像
+  night:  TEX_BASE + 'earth-night.jpg',         // 夜间城市灯光
+  bump:   TEX_BASE + 'earth-topology.png',      // 地形凹凸
+  sky:    TEX_BASE + 'night-sky.png',           // 深空星点背景
+  clouds: 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/textures/planets/earth_clouds_1024.png', // 云层(含透明通道)
+};
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/** 经纬度 → 三维坐标（与 equirectangular 贴图对齐的标准换算） */
+function latLonToVec3(lat, lon, r) {
+  const phi   = (90 - lat) * Math.PI / 180;
+  const theta = (lon + 180) * Math.PI / 180;
+  return new THREE.Vector3(
+    -r * Math.sin(phi) * Math.cos(theta),
+     r * Math.cos(phi),
+     r * Math.sin(phi) * Math.sin(theta)
+  );
+}
+/** 三维坐标 → 经纬度（点击拾取用） */
+function vec3ToLatLon(v) {
+  const n = v.clone().normalize();
+  const lat = 90 - Math.acos(clamp(n.y, -1, 1)) * 180 / Math.PI;
+  let lon = Math.atan2(n.z, -n.x) * 180 / Math.PI - 180;
+  if (lon < -180) lon += 360;
+  return { lat, lon };
+}
+/** 对跖点：纬度取反，经度 +180° */
+function antipode(lat, lon) {
+  let l = lon + 180;
+  if (l > 180) l -= 360;
+  return { lat: -lat, lon: l };
+}
+
+/* =====================================================================
+ * 2. 渲染器 / 场景 / 相机
+ * ===================================================================== */
+const container = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputEncoding = THREE.sRGBEncoding;
+container.appendChild(renderer.domElement);
+
+const scene  = new THREE.Scene();
+scene.background = new THREE.Color(0x020409);            // 深空黑兜底
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.01, 200);
+
+/* 灯光：环境光 + 模拟太阳平行光 */
+scene.add(new THREE.AmbientLight(0x33405e, 0.85));
+const sunDir = new THREE.Vector3(3, 1.2, 2).normalize();
+const sun = new THREE.DirectionalLight(0xfff4e0, 1.55);
+sun.position.copy(sunDir).multiplyScalar(10);
+scene.add(sun);
+
+const earthGroup = new THREE.Group();   // 地球 + 云 + 点位 + 连线（整体可旋转）
+scene.add(earthGroup);
+
+/* =====================================================================
+ * 3. 纹理加载（全部走 CDN；失败时优雅降级，不阻塞渲染）
+ * ===================================================================== */
+const texLoader = new THREE.TextureLoader();
+texLoader.setCrossOrigin('anonymous');
+let loadedCount = 0;
+const TEX_TOTAL = Object.keys(TEX).length;
+
+function loadTex(url, onOk) {
+  texLoader.load(url,
+    (t) => { t.encoding = THREE.sRGBEncoding; onOk && onOk(t); tickLoader(); },
+    undefined,
+    () => tickLoader()                       // 失败也计数，避免卡在加载页
+  );
+}
+function tickLoader() {
+  if (++loadedCount >= TEX_TOTAL) {
+    setTimeout(() => document.getElementById('loader').classList.add('hide'), 400);
+  }
+}
+
+/* =====================================================================
+ * 4. 地球本体：白天贴图 + 地形凹凸 + 昼夜交替城市灯光
+ * ===================================================================== */
+const earthMat = new THREE.MeshPhongMaterial({
+  color: 0xffffff,
+  specular: new THREE.Color(0x1a2438),
+  shininess: 14,
+});
+const earthMesh = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R, 128, 128), earthMat);
+earthGroup.add(earthMesh);
+
+/* 昼夜混合：白天显示卫星影像，背阳面浮出城市灯光（onBeforeCompile 注入） */
+earthMat.onBeforeCompile = (shader) => {
+  shader.uniforms.uSunDir = { value: sunDir };
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nuniform vec3 uSunDir;')
+    .replace('#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>
+       /* 按太阳方向在明暗交界处平滑过渡夜光 */
+       float dayNight = smoothstep(0.12, -0.25, dot(normalize(vNormal), normalize(uSunDir)));
+       totalEmissiveRadiance *= dayNight;`);
+};
+
+loadTex(TEX.day,   (t) => { earthMat.map = t; earthMat.needsUpdate = true; });
+loadTex(TEX.bump,  (t) => { earthMat.bumpMap = t; earthMat.bumpScale = 0.045; earthMat.needsUpdate = true; });
+loadTex(TEX.night, (t) => {
+  earthMat.emissiveMap = t;
+  earthMat.emissive = new THREE.Color(0xffd9a0);   // 暖色城市光
+  earthMat.emissiveIntensity = 1.25;
+  earthMat.needsUpdate = true;
+});
+
+/* 云层：独立球壳，缓慢漂移（贴图自带透明通道） */
+let cloudMesh = null;
+loadTex(TEX.clouds, (t) => {
+  cloudMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(EARTH_R * 1.012, 96, 96),
+    new THREE.MeshPhongMaterial({
+      map: t,
+      transparent: true, opacity: 0.38,
+      depthWrite: false,
+    })
+  );
+  earthGroup.add(cloudMesh);
+});
+
+/* 深空星点背景：内翻大球贴星空图，克制不花哨 */
+loadTex(TEX.sky, (t) => {
+  const sky = new THREE.Mesh(
+    new THREE.SphereGeometry(90, 48, 48),
+    new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, depthWrite: false })
+  );
+  sky.material.color = new THREE.Color(0x8a93b8);   // 压暗星点，保持高级感
+  scene.add(sky);
+});
+
+/* =====================================================================
+ * 5. 大气辉光：Fresnel 边缘蓝晕（背面球壳 + 加色混合）
+ * ===================================================================== */
+const atmosphere = new THREE.Mesh(
+  new THREE.SphereGeometry(EARTH_R * 1.16, 64, 64),
+  new THREE.ShaderMaterial({
+    vertexShader: `
+      varying vec3 vNormal;
+      void main() {
+        vNormal = normalize(normalMatrix * normal);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `
+      varying vec3 vNormal;
+      void main() {
+        /* 视线掠射角越强辉光越亮，形成包裹感 */
+        float rim = pow(0.68 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.6);
+        vec3 col = mix(vec3(0.15, 0.42, 1.0), vec3(0.35, 0.7, 1.0), rim);
+        gl_FragColor = vec4(col, 1.0) * rim * 1.15;
+      }`,
+    blending: THREE.AdditiveBlending,
+    side: THREE.BackSide,
+    transparent: true,
+    depthWrite: false,
+  })
+);
+scene.add(atmosphere);
+
+/* =====================================================================
+ * 6. 点位系统：发光圆点 + 外发光 Sprite + 文字标签 + 悬浮高亮
+ * ===================================================================== */
+const pointsGroup = new THREE.Group();   // 所有点位
+const arcsGroup   = new THREE.Group();   // 所有弧线
+earthGroup.add(pointsGroup, arcsGroup);
+
+const hitMeshes = [];                    // 供 raycast 的隐形大球
+let hoveredPoint = null;
+
+/** 生成径向渐变光晕纹理（橙金/蓝紫等由 Sprite 材质着色） */
+function makeGlowTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0.0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.25, 'rgba(255,255,255,0.55)');
+  g.addColorStop(0.6, 'rgba(255,255,255,0.12)');
+  g.addColorStop(1.0, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
+const glowTex = makeGlowTexture();
+
+/** 生成文字标签 Sprite（深色小药丸 + 白字） */
+function makeLabelSprite(text, colorCss) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 72;
+  const ctx = c.getContext('2d');
+  ctx.font = '600 30px "PingFang SC", "Microsoft YaHei", sans-serif';
+  const w = Math.min(ctx.measureText(text).width + 36, 240);
+  const x0 = (256 - w) / 2;
+  // 药丸底（roundRect 兼容旧浏览器时降级为普通圆角近似）
+  ctx.fillStyle = 'rgba(8, 12, 24, 0.72)';
+  ctx.strokeStyle = colorCss;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  if (ctx.roundRect) {
+    ctx.roundRect(x0, 10, w, 50, 25);
+  } else {
+    ctx.moveTo(x0 + 25, 10);
+    ctx.arcTo(x0 + w, 10, x0 + w, 60, 25);
+    ctx.arcTo(x0 + w, 60, x0, 60, 25);
+    ctx.arcTo(x0, 60, x0, 10, 25);
+    ctx.arcTo(x0, 10, x0 + w, 10, 25);
+  }
+  ctx.fill(); ctx.stroke();
+  // 文字
+  ctx.fillStyle = '#eef2ff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 128, 36);
+  const tex = new THREE.CanvasTexture(c);
+  tex.encoding = THREE.sRGBEncoding;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  sp.scale.set(0.30, 0.084, 1);
+  return sp;
+}
+
+/** 创建一个点位（核心球 + 光晕 + 标签 + 拾取球） */
+function createPoint(p) {
+  const color = TYPE_COLOR[p.type] || TYPE_COLOR.city;
+  const group = new THREE.Group();
+  const pos = latLonToVec3(p.lat, p.lon, EARTH_R * 1.004);
+  group.position.copy(pos);
+
+  // 发光核心
+  const core = new THREE.Mesh(
+    new THREE.SphereGeometry(p.type === 'me' ? 0.013 : 0.009, 16, 16),
+    new THREE.MeshBasicMaterial({ color })
+  );
+  // 外发光
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTex, color, transparent: true, opacity: 0.85,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+  }));
+  const glowBase = p.type === 'me' ? 0.11 : 0.075;
+  glow.scale.set(glowBase, glowBase, 1);
+  // 标签（沿法线方向上移）
+  const label = makeLabelSprite(p.name, '#' + new THREE.Color(color).getHexString());
+  label.position.copy(pos.clone().normalize().multiplyScalar(0.075));
+  // 隐形拾取球（放大命中区域）
+  const hit = new THREE.Mesh(
+    new THREE.SphereGeometry(0.045, 8, 8),
+    new THREE.MeshBasicMaterial({ visible: false })
+  );
+  hit.userData.point = p;
+
+  group.add(core, glow, label, hit);
+  group.userData = { point: p, glow, label, glowBase, phase: Math.random() * Math.PI * 2 };
+  pointsGroup.add(group);
+  hitMeshes.push(hit);
+  return group;
+}
+
+/* =====================================================================
+ * 7. 连线系统：贴面弧线（三次贝塞尔抬升）+ 流动光脉冲 Shader
+ * ===================================================================== */
+const arcMaterials = [];
+
+/** 生成贴合地球表面的弧线曲线：两端贴地，中段按弧长抬升 */
+function makeArcCurve(a, b) {
+  const v1 = latLonToVec3(a.lat, a.lon, EARTH_R * 1.004);
+  const v2 = latLonToVec3(b.lat, b.lon, EARTH_R * 1.004);
+  const angle = v1.angleTo(v2);                       // 大圆角距
+  const alt = EARTH_R * (0.06 + angle * 0.22);        // 弧线高度随距离增加
+  const mid = v1.clone().add(v2).multiplyScalar(0.5).normalize()
+              .multiplyScalar(EARTH_R + alt);
+  // 三段控制点让起止端更贴面，避免"直线桥"感
+  const c1 = v1.clone().lerp(mid, 0.55).normalize().multiplyScalar(EARTH_R + alt * 0.72);
+  const c2 = v2.clone().lerp(mid, 0.55).normalize().multiplyScalar(EARTH_R + alt * 0.72);
+  return new THREE.CubicBezierCurve3(v1, c1, c2, v2);
+}
+
+/** 弧线材质：底色渐变 + 沿弧移动的柔光脉冲 */
+function makeArcMaterial(active) {
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime:   { value: 0 },
+      uColorA: { value: new THREE.Color(0xffb054) },   // 橙金 →
+      uColorB: { value: new THREE.Color(0x9b8cff) },   // → 蓝紫
+      uActive: { value: active ? 1.0 : 0.0 },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `
+      varying vec2 vUv;
+      uniform float uTime, uActive;
+      uniform vec3 uColorA, uColorB;
+      void main() {
+        vec3 base = mix(uColorA, uColorB, vUv.x);
+        /* 基础微光 + 一道缓慢流动的亮脉冲（柔边，不刺眼） */
+        float f = fract(vUv.x - uTime * 0.14);
+        float pulse = smoothstep(0.0, 0.05, f) * smoothstep(0.30, 0.05, f);
+        float body = mix(0.16, 0.34, uActive);
+        float glow = body + pulse * mix(0.10, 0.95, uActive);
+        gl_FragColor = vec4(base * glow, glow);
+      }`,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  arcMaterials.push(mat);
+  return mat;
+}
+
+function createArc(a, b, active) {
+  const curve = makeArcCurve(a, b);
+  const tube = new THREE.Mesh(
+    new THREE.TubeGeometry(curve, 72, 0.0022, 8, false),
+    makeArcMaterial(active)
+  );
+  arcsGroup.add(tube);
+  return tube;
+}
+
+/* =====================================================================
+ * 8. 数据装配：Me + 对跖点 + 城市 + 连线（重建入口，点击地表时复用）
+ * ===================================================================== */
+let mePoint = MOCK.me;
+let antipodePoint = null;
+
+function rebuildData() {
+  // 清空旧点位/弧线
+  while (pointsGroup.children.length) pointsGroup.remove(pointsGroup.children[0]);
+  while (arcsGroup.children.length) arcsGroup.remove(arcsGroup.children[0]);
+  hitMeshes.length = 0;
+  arcMaterials.length = 0;
+
+  // 对跖点（自动计算）
+  const anti = antipode(mePoint.lat, mePoint.lon);
+  antipodePoint = { id: 'antipode', name: 'Antipode', lat: anti.lat, lon: anti.lon, type: 'antipode' };
+
+  const all = [mePoint, antipodePoint, ...MOCK.points];
+  const byId = {};
+  all.forEach((p) => { byId[p.id] = p; createPoint(p); });
+
+  MOCK.links.forEach((l) => {
+    const a = byId[l.from], b = byId[l.to];
+    if (a && b) createArc(a, b, l.status === 'active');
+  });
+
+  document.getElementById('node-count').textContent = String(all.length).padStart(2, '0');
+}
+
+/* =====================================================================
+ * 9. 轨道相机：拖拽旋转 / 滚轮缩放 / 阻尼 / 自动旋转
+ * ===================================================================== */
+const cam = { theta: 2.6, phi: 1.15, radius: CAM_HOME };
+const camTarget = { ...cam };
+const spin = { on: true, speed: 0.045, idleTimer: 0 };
+
+function bindControls() {
+  const el = renderer.domElement;
+  let dragging = false, lastX = 0, lastY = 0, downPos = null;
+  let pinch = 0;
+  const touches = new Map();
+
+  el.addEventListener('pointerdown', (e) => {
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    downPos = [e.clientX, e.clientY];
+    el.setPointerCapture(e.pointerId);
+    spin.idleTimer = 0;
+  });
+  el.addEventListener('pointermove', (e) => {
+    updateHover(e.clientX, e.clientY);
+    if (!dragging || e.pointerType !== 'mouse') return;
+    camTarget.theta -= (e.clientX - lastX) * 0.0045;
+    camTarget.phi = clamp(camTarget.phi - (e.clientY - lastY) * 0.0045, 0.15, Math.PI - 0.15);
+    lastX = e.clientX; lastY = e.clientY;
+    spin.idleTimer = 0;
+  });
+  el.addEventListener('pointerup', (e) => {
+    dragging = false;
+    // 位移小于阈值视为点击：先点位，后地表重定位
+    if (downPos && Math.hypot(e.clientX - downPos[0], e.clientY - downPos[1]) < 5) {
+      handleClick(e.clientX, e.clientY);
+    }
+    downPos = null;
+  });
+  el.addEventListener('pointercancel', () => { dragging = false; downPos = null; });
+
+  el.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    camTarget.radius = clamp(camTarget.radius * (e.deltaY > 0 ? 1.07 : 0.93), CAM_NEAR, CAM_FAR);
+  }, { passive: false });
+
+  /* 触摸：单指旋转 / 双指捏合缩放 */
+  el.addEventListener('touchstart', (e) => {
+    for (const t of e.changedTouches) touches.set(t.identifier, [t.clientX, t.clientY]);
+    if (touches.size === 2) {
+      const [a, b] = [...touches.values()];
+      pinch = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    }
+    spin.idleTimer = 0;
+  }, { passive: true });
+  el.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    if (e.touches.length === 2 && pinch > 0) {
+      const d = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY);
+      camTarget.radius = clamp(camTarget.radius * (pinch / d), CAM_NEAR, CAM_FAR);
+      pinch = d;
+    } else if (e.touches.length === 1) {
+      const t = e.touches[0];
+      const prev = touches.get(t.identifier);
+      if (prev) {
+        camTarget.theta -= (t.clientX - prev[0]) * 0.005;
+        camTarget.phi = clamp(camTarget.phi - (t.clientY - prev[1]) * 0.005, 0.15, Math.PI - 0.15);
+      }
+      touches.set(t.identifier, [t.clientX, t.clientY]);
+    }
+    spin.idleTimer = 0;
+  }, { passive: false });
+  el.addEventListener('touchend', (e) => {
+    for (const t of e.changedTouches) touches.delete(t.identifier);
+    pinch = 0;
+  }, { passive: true });
+}
+
+/** 相机阻尼更新：松手后自然减速，静止 3 秒恢复自转 */
+function updateCamera(dt) {
+  spin.idleTimer += dt;
+  if (spin.on && spin.idleTimer > 3) camTarget.theta += spin.speed * dt;
+  const k = 1 - Math.pow(0.0001, dt);   // 帧率无关的平滑系数
+  cam.theta  += (camTarget.theta  - cam.theta)  * k;
+  cam.phi    += (camTarget.phi    - cam.phi)    * k;
+  cam.radius += (camTarget.radius - cam.radius) * k;
+  camera.position.set(
+    cam.radius * Math.sin(cam.phi) * Math.cos(cam.theta),
+    cam.radius * Math.cos(cam.phi),
+    cam.radius * Math.sin(cam.phi) * Math.sin(cam.theta)
+  );
+  camera.lookAt(0, 0, 0);
+}
+
+/* =====================================================================
+ * 10. 拾取：悬浮高亮点位 / 点击定位
+ * ===================================================================== */
+const raycaster = new THREE.Raycaster();
+const pointerNDC = new THREE.Vector2();
+
+function setRay(clientX, clientY) {
+  pointerNDC.set((clientX / innerWidth) * 2 - 1, -(clientY / innerHeight) * 2 + 1);
+  raycaster.setFromCamera(pointerNDC, camera);
+}
+
+function updateHover(x, y) {
+  setRay(x, y);
+  const hits = raycaster.intersectObjects(hitMeshes, false);
+  const p = hits.length ? hits[0].object.userData.point : null;
+  if (p !== hoveredPoint) {
+    hoveredPoint = p;
+    renderer.domElement.style.cursor = p ? 'pointer' : '';
+    const tip = document.getElementById('tip');
+    if (p) {
+      tip.innerHTML = `<div class="t-name">${p.name}</div>
+        <div class="t-coord">${p.lat.toFixed(4)}°, ${p.lon.toFixed(4)}°</div>`;
+      tip.style.display = 'block';
+    } else {
+      tip.style.display = 'none';
+    }
+  }
+  if (hoveredPoint) {
+    const tip = document.getElementById('tip');
+    tip.style.left = (x + 16) + 'px';
+    tip.style.top = (y + 12) + 'px';
+  }
+}
+
+function handleClick(x, y) {
+  setRay(x, y);
+  // 优先命中点位（仅悬浮高亮，不触发重定位）
+  if (raycaster.intersectObjects(hitMeshes, false).length) return;
+  // 命中地表 → 移动 Me 并重算对跖点（保留原应用核心玩法）
+  const hit = raycaster.intersectObject(earthMesh, false);
+  if (!hit.length) return;
+  const ll = vec3ToLatLon(earthMesh.worldToLocal(hit[0].point.clone()));
+  mePoint = { ...mePoint, lat: ll.lat, lon: ll.lon };
+  rebuildData();
+}
+
+/* =====================================================================
+ * 11. HUD 逻辑：3D/2D 切换、图例、底部按钮、开关
+ * ===================================================================== */
+let mode = '3d';
+const el2d = document.getElementById('map2d');
+
+document.getElementById('mode-3d').addEventListener('click', () => setMode('3d'));
+document.getElementById('mode-2d').addEventListener('click', () => setMode('2d'));
+function setMode(m) {
+  mode = m;
+  document.getElementById('mode-3d').classList.toggle('active', m === '3d');
+  document.getElementById('mode-2d').classList.toggle('active', m === '2d');
+  container.style.display = m === '3d' ? '' : 'none';
+  el2d.style.display = m === '2d' ? 'block' : 'none';
+  if (m === '2d') init2D();
+}
+
+/* 底部圆形按钮 */
+const btnSpin = document.getElementById('btn-spin');
+btnSpin.addEventListener('click', () => {
+  spin.on = !spin.on;
+  btnSpin.classList.toggle('on', spin.on);
+});
+const btnArcs = document.getElementById('btn-arcs');
+btnArcs.addEventListener('click', () => {
+  arcsGroup.visible = !arcsGroup.visible;
+  btnArcs.classList.toggle('on', arcsGroup.visible);
+});
+const btnLabel = document.getElementById('btn-label');
+let labelsOn = true;
+btnLabel.addEventListener('click', () => {
+  labelsOn = !labelsOn;
+  pointsGroup.children.forEach((g) => { g.userData.label.visible = labelsOn; });
+  btnLabel.classList.toggle('on', labelsOn);
+});
+document.getElementById('btn-reset').addEventListener('click', () => {
+  camTarget.theta = 2.6; camTarget.phi = 1.15; camTarget.radius = CAM_HOME;
+});
+document.getElementById('btn-full').addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen();
+});
+
+/* 右下开关 */
+document.getElementById('sw-night').addEventListener('click', function () {
+  this.classList.toggle('on');
+  earthMat.emissiveIntensity = this.classList.contains('on') ? 1.25 : 0;
+});
+document.getElementById('sw-atmo').addEventListener('click', function () {
+  this.classList.toggle('on');
+  atmosphere.visible = this.classList.contains('on');
+});
+
+/* 顶部时钟 */
+setInterval(() => {
+  document.getElementById('clock').textContent =
+    new Date().toLocaleTimeString('zh-CN', { hour12: false });
+}, 1000);
+
+/* =====================================================================
+ * 12. 2D 模式：等距柱状投影画布（同一数据源，轻量降级视图）
+ * ===================================================================== */
+const ctx2d = el2d.getContext('2d');
+let dayImg = null, map2dReady = false;
+const view2d = { offset: 0, dragX: null };
+
+function init2D() {
+  resize2D();
+  if (map2dReady) return;
+  map2dReady = true;
+  dayImg = new Image();
+  dayImg.crossOrigin = 'anonymous';
+  dayImg.src = TEX.day;
+  /* 2D 拖拽平移 */
+  el2d.addEventListener('pointerdown', (e) => { view2d.dragX = e.clientX; });
+  el2d.addEventListener('pointermove', (e) => {
+    if (view2d.dragX !== null) {
+      view2d.offset += (e.clientX - view2d.dragX);
+      view2d.dragX = e.clientX;
+    }
+  });
+  el2d.addEventListener('pointerup', () => { view2d.dragX = null; });
+}
+
+/** 经纬度 → 2D 画布坐标（处理横向环绕） */
+function llTo2D(lat, lon, W, H, ox) {
+  let x = ((lon + 180) / 360) * W + ox;
+  x = ((x % W) + W) % W;
+  return [x, ((90 - lat) / 180) * H];
+}
+
+function draw2D(t) {
+  const dpr = Math.min(devicePixelRatio, 2);
+  const W = el2d.width, H = el2d.height;
+  /* 环绕偏移归一化到 [0, W) */
+  const ox = ((view2d.offset * dpr) % W + W) % W;
+  ctx2d.fillStyle = '#020409';
+  ctx2d.fillRect(0, 0, W, H);
+  if (dayImg && dayImg.complete) {
+    ctx2d.globalAlpha = 0.9;
+    /* 两张拼接即覆盖全屏，实现水平无缝环绕 */
+    ctx2d.drawImage(dayImg, ox - W, 0, W, H);
+    ctx2d.drawImage(dayImg, ox, 0, W, H);
+    ctx2d.globalAlpha = 1;
+  }
+  const all = [mePoint, antipodePoint, ...MOCK.points];
+  const byId = {};
+  all.forEach((p) => { byId[p.id] = p; });
+
+  /* 弧线（投影采样 + 环绕断线处理） */
+  if (arcsGroup.visible) {
+    MOCK.links.forEach((l) => {
+      const a = byId[l.from], b = byId[l.to];
+      if (!a || !b) return;
+      const curve = makeArcCurve(a, b);
+      const pts = curve.getPoints(48);
+      const active = l.status === 'active';
+      ctx2d.strokeStyle = active ? 'rgba(255,176,84,0.55)' : 'rgba(155,140,255,0.3)';
+      ctx2d.lineWidth = active ? 1.6 * dpr : 1 * dpr;
+      ctx2d.setLineDash(active ? [] : [4 * dpr, 4 * dpr]);
+      ctx2d.beginPath();
+      let prev = null;
+      pts.forEach((v) => {
+        const ll = vec3ToLatLon(v);
+        const [x, y] = llTo2D(ll.lat, ll.lon, W, H, ox);
+        if (prev && Math.abs(x - prev[0]) > W / 2) ctx2d.moveTo(x, y);  // 跨 180° 断线
+        else if (prev) ctx2d.lineTo(x, y);
+        else ctx2d.moveTo(x, y);
+        prev = [x, y];
+      });
+      ctx2d.stroke();
+      ctx2d.setLineDash([]);
+      /* 活跃链路上的流动光点 */
+      if (active) {
+        const v = curve.getPoint((t * 0.14) % 1);
+        const ll = vec3ToLatLon(v);
+        const [x, y] = llTo2D(ll.lat, ll.lon, W, H, ox);
+        ctx2d.fillStyle = '#ffd9a0';
+        ctx2d.shadowColor = '#ffb054'; ctx2d.shadowBlur = 8 * dpr;
+        ctx2d.beginPath(); ctx2d.arc(x, y, 2.2 * dpr, 0, 7); ctx2d.fill();
+        ctx2d.shadowBlur = 0;
+      }
+    });
+  }
+
+  /* 点位 + 标签 */
+  all.forEach((p) => {
+    const [x, y] = llTo2D(p.lat, p.lon, W, H, ox);
+    const col = '#' + new THREE.Color(TYPE_COLOR[p.type]).getHexString();
+    const r = (p.type === 'me' ? 4 : 3) * dpr;
+    ctx2d.fillStyle = col;
+    ctx2d.shadowColor = col; ctx2d.shadowBlur = 10 * dpr;
+    ctx2d.beginPath(); ctx2d.arc(x, y, r, 0, 7); ctx2d.fill();
+    ctx2d.shadowBlur = 0;
+    if (labelsOn) {
+      ctx2d.font = `${10 * dpr}px "PingFang SC", sans-serif`;
+      ctx2d.fillStyle = 'rgba(230,236,255,0.85)';
+      ctx2d.fillText(p.name, x + 7 * dpr, y - 6 * dpr);
+    }
+  });
+}
+
+/* =====================================================================
+ * 13. 主循环
+ * ===================================================================== */
+const clock3d = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock3d.getDelta(), 0.05);
+  const t = clock3d.elapsedTime;
+
+  if (mode === '3d') {
+    updateCamera(dt);
+    /* 云层缓慢漂移 */
+    if (cloudMesh) cloudMesh.rotation.y += dt * 0.008;
+    /* 弧线脉冲时间推进 */
+    for (const m of arcMaterials) m.uniforms.uTime.value = t;
+    /* 点位呼吸 + 悬浮高亮放大 */
+    for (const g of pointsGroup.children) {
+      const u = g.userData;
+      const hl = hoveredPoint === u.point ? 1.45 : 1.0;
+      const s = u.glowBase * (1 + Math.sin(t * 2.2 + u.phase) * 0.14) * hl;
+      u.glow.scale.set(s, s, 1);
+      u.glow.material.opacity = hoveredPoint === u.point ? 1.0 : 0.85;
+    }
+    renderer.render(scene, camera);
+  } else {
+    if (spin.on) view2d.offset -= dt * 12;   // 2D 模式缓慢平移
+    draw2D(t);
+  }
+}
+
+/* 窗口尺寸自适应 */
+window.addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  if (mode === '2d') resize2D();
+});
+
+/** 仅重置 2D 画布尺寸（不重复绑定事件） */
+function resize2D() {
+  const dpr = Math.min(devicePixelRatio, 2);
+  el2d.width = innerWidth * dpr;
+  el2d.height = innerHeight * dpr;
+  el2d.style.width = innerWidth + 'px';
+  el2d.style.height = innerHeight + 'px';
+}
+
+/* =====================================================================
+ * 14. 启动
+ * ===================================================================== */
+rebuildData();
+bindControls();
+animate();
+
+/* 底部提示 6 秒后淡出 */
+setTimeout(() => { document.getElementById('hint').style.opacity = '0'; }, 6000);
+
+})();
+</script>
+</body>
+</html>
