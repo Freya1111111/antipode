@@ -14,22 +14,55 @@
   // ---------- 渲染器：WebGL 优先，失败强制 2D ----------
   const container = document.getElementById('gl');
   const map2d = document.getElementById('map2d');
+  const bannerEl = document.getElementById('degraded-banner');
+  const recoverBanner = document.getElementById('gl-recover-banner');
   const webglOK = APP.Render3D.detectWebGL();
   let renderer = null;
   let render2dInit = false;
   let mode = '3d';
+  let degraded = false;      // (A2) 已永久降级 2D（启动不支持 或 运行期上下文丢失）
 
   if (webglOK) {
     renderer = APP.Render3D;
     APP.Render3D.init(container);
+    // (A2) 运行期 WebGL 上下文丢失 → 8s 恢复窗口 → 超时永久降级 2D（详见 onGlContextLost / degradeTo2D）
+    APP.Render3D.state.onGlLost = () => {
+      interruptAnim();                        // 穿心动画接管相机中 → 先中断交还
+      if (recoverBanner) recoverBanner.classList.add('show');
+    };
+    APP.Render3D.state.onGlRestored = () => {
+      if (recoverBanner) recoverBanner.classList.remove('show');
+    };
+    APP.Render3D.state.onGlLostFinal = () => {
+      degradeTo2D('⚠️ 3D 渲染上下文未能恢复，已切换为 2D 地图模式');
+    };
   } else {
+    // 启动即不支持 WebGL：直接落 2D（不经 setMode，避免 60ms 定时器重复定位）
+    degraded = true;
     mode = '2d';
     initRender2D();
     container.style.display = 'none';
     map2d.style.display = '';
-    document.getElementById('degraded-banner').classList.add('show');
     document.getElementById('mode-3d').disabled = true;
+    showBanner('⚠️ 当前设备不支持 WebGL，已切换为 2D 地图模式');
     console.warn('[antipode] WebGL 不可用，已降级为 2D 地图模式');
+  }
+
+  /** 显示橙色降级横幅（幂等：同时隐藏“恢复中”横幅） */
+  function showBanner(msg) {
+    if (recoverBanner) recoverBanner.classList.remove('show');
+    if (bannerEl) { bannerEl.textContent = msg; bannerEl.classList.add('show'); }
+  }
+
+  /** (A2) 运行期永久降级 2D（仅 webglOK 分支可触发，此时 mode==='3d'）：横幅 + 禁用 3D + 中断动画 + 切 2D。 */
+  function degradeTo2D(msg) {
+    if (degraded) return;
+    degraded = true;
+    interruptAnim();
+    showBanner(msg);
+    document.getElementById('mode-3d').disabled = true;
+    initRender2D();
+    setMode('2d');
   }
 
   function initRender2D() {

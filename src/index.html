@@ -178,7 +178,7 @@
     }
     #locate-error.show { display: block; }
 
-    /* 降级横幅 */
+    /* 降级横幅（永久：橙色警示） */
     #degraded-banner {
       display: none;
       position: fixed;
@@ -193,6 +193,22 @@
       backdrop-filter: blur(8px);
     }
     #degraded-banner.show { display: block; }
+    /* 恢复中横幅（A2 瞬时：青色提示，8s 窗口内显示；与 #degraded-banner 互斥出现） */
+    #gl-recover-banner {
+      display: none;
+      position: fixed;
+      top: 70px; left: 50%; transform: translateX(-50%);
+      background: rgba(79, 210, 255, 0.12);
+      border: 1px solid rgba(79, 210, 255, 0.4);
+      color: #8fd8ff;
+      font-size: 12px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      z-index: 51;
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
+    }
+    #gl-recover-banner.show { display: block; }
 
     /* 分享 */
     #share-btn { width: 100%; margin-top: 4px; }
@@ -503,6 +519,7 @@
     <button id="anim-skip" class="abtn">⏭ 跳过</button>
   </div>
 
+  <div id="gl-recover-banner">⚠️ 3D 渲染中断，正在尝试恢复…</div>
   <div id="degraded-banner">⚠️ 当前设备不支持 WebGL，已切换为 2D 地图模式</div>
 
   <!-- 加载遮罩 -->

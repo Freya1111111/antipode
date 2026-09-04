@@ -8,7 +8,7 @@
     "build:data": "node tools/build-data.mjs",
     "build": "node tools/build.mjs",
     "serve": "node tools/serve.mjs",
-    "test": "node test/unit.mjs && node test/smoke-anim.mjs"
+    "test": "node test/unit.mjs && node test/smoke-anim.mjs && node test/context-loss.mjs"
   },
   "engines": {
     "node": ">=18"

@@ -64,8 +64,11 @@ APP.GeoModule = (function () {
       const deg = Math.floor(abs);
       const mFloat = (abs - deg) * 60;
       const m = Math.floor(mFloat);
-      const s = Math.round((mFloat - m) * 60 * 10) / 10;
-      return `${deg}°${String(m).padStart(2, '0')}′${s.toFixed(1).padStart(4, '0')}″${v >= 0 ? pos : neg}`;
+      let s = Math.round((mFloat - m) * 60 * 10) / 10;
+      let mm = m, dd = deg;
+      if (s >= 60) { s = 0; mm += 1; }      // (A3) 秒进位：≥59.95″ 舍入成 60.0″ 时进到分
+      if (mm >= 60) { mm = 0; dd += 1; }    // (A3) 分进位：59′ + 1′ → 60′ 时进到度
+      return `${dd}°${String(mm).padStart(2, '0')}′${s.toFixed(1).padStart(4, '0')}″${v >= 0 ? pos : neg}`;
     };
     return { lat: fmt(clampLat(lat), 'N', 'S'), lon: fmt(normLon(lon), 'E', 'W') };
   }
