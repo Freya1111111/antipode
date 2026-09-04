@@ -80,6 +80,15 @@ test('DMS 南纬西经', () => {
   assert.equal(d.lat, '33°51′36.0″S');
   assert.equal(d.lon, '151°12′36.0″W');
 });
+test('DMS 进位：秒 59.97″ → 60.0″ 时进位到分（回归 A3）', () => {
+  // 修复前输出 39°54′60.0″；20 万次随机采样命中 171 次
+  const d = G.dms(39.91665833, 116.4);
+  assert.equal(d.lat, '39°55′00.0″N');
+});
+test('DMS 进位：59′59.97″ 双进位到度', () => {
+  const d = G.dms(39.99999167, 0);
+  assert.equal(d.lat, '40°00′00.0″N');
+});
 
 // ---------- 3D 向量 ----------
 test('latLonToVec3：赤道 0°', () => {
@@ -112,14 +121,30 @@ test('海陆判定：对跖点北京=阿根廷内陆（陆地）', () => {
   // 北京对跖点 (-39.9042, -63.5926) 在阿根廷布宜诺斯艾利斯省内陆（Bahía Blanca 西南 ~130km）
   assert.equal(D.landAt(-39.9042, -63.5926), 'land');
 });
-test('最近城市：对跖点北京附近=布宜诺斯艾利斯', () => {
+test('最近城市：对跖点北京附近=阿根廷城市（50m 库：Bahía Blanca 比 Buenos Aires 更近）', () => {
   const c = D.nearestCity(-39.9042, -63.5926, 900);
-  assert.ok(c && c.name === 'Buenos Aires', JSON.stringify(c));
-  assert.ok(c.km < 800, `km=${c.km}`);
+  assert.ok(c && c.country === 'Argentina', JSON.stringify(c));
+  assert.ok(c.km < 250, `km=${c.km}`);
 });
 test('海陆判定：马德里=陆地、惠灵顿=陆地', () => {
   assert.equal(D.landAt(40.4, -3.7), 'land');
   assert.equal(D.landAt(-41.3, 174.78), 'land');
+});
+test('海陆判定：大连=陆地（回归：NE110m+0.5° 曾把辽东半岛尖端判海）', () => {
+  assert.equal(D.landAt(38.919, 121.632), 'land');   // 大连站
+  assert.equal(D.landAt(38.965, 121.539), 'land');   // 周水子机场
+  assert.equal(D.landAt(38.88, 121.70), 'land');     // 东南郊
+});
+test('海陆判定：厦门/青岛/汕头等半岛沿海城市=陆地（升级 0.25°/50m 回归）', () => {
+  assert.equal(D.landAt(24.48, 118.09), 'land');     // 厦门
+  assert.equal(D.landAt(36.07, 120.38), 'land');     // 青岛
+  assert.equal(D.landAt(23.35, 116.68), 'land');     // 汕头
+});
+test('城市库：含大连，就近城市命中（NE 50m 升级回归）', () => {
+  const r = D.searchCities('dalian');
+  assert.ok(r.length >= 1 && r[0].name === 'Dalian', JSON.stringify(r));
+  const c = D.nearestCity(38.919, 121.632, 100);
+  assert.ok(c && c.name === 'Dalian' && c.km < 50, JSON.stringify(c));
 });
 
 // ---------- 城市库 ----------
