@@ -2,11 +2,11 @@
 /**
  * tools/build-data.mjs —— 阶段 0 数据管线
  *
- * 输入（Natural Earth 110m GeoJSON，公共领域）：
- *   - 110m/physical/ne_110m_land.json                 陆地多边形
- *   - 110m/cultural/ne_110m_populated_places_simple.json 主要城市
+ * 输入（Natural Earth GeoJSON，公共领域；默认 50m，可用 NE_SCALE 覆盖）：
+ *   - {scale}/physical/ne_{scale}_land.json                 陆地多边形
+ *   - {scale}/cultural/ne_{scale}_populated_places_simple.json 主要城市
  * 输出（写入 src/data/）：
- *   - landmask.base64.txt   0.5°×0.5° 海陆位图（720 列 × 360 行，LSB-first，1=陆地）
+ *   - landmask.base64.txt   0.25°×0.25° 海陆位图（1440 列 × 720 行，LSB-first，1=陆地）
  *   - cities.json           城市库 [{n,c,la,lo,p}]
  *   - REPORT.txt            构建校验报告
  *
@@ -16,34 +16,37 @@
  *     b) 多边形某条边穿过格矩形
  *     c) 格中心点落在多边形内（大陆块）
  *
- * 边界格（混合格，0.5° 分辨率固有模糊）精确定义：
+ * 边界格（混合格，0.25° 分辨率固有模糊）精确定义：
  *   判陆 且 NOT(四角全在陆 且 无任何边界边穿过格)
  *   即：格内同时存在陆与海。数学性质：非边界格内任意点，
  *   其"点在多边形内"判定与"格位图判定"必然一致。
  *
+ * 性能：0.25° 共 1440×720≈104 万格、50m 数据 1421 个多边形 / 6 万顶点，
+ *   全量 O(格×多边形) 不可行 → 多边形按 2°×2° 桶建空间索引（cellCandidate / sampleLand 共用）。
+ *
  * 校验规则（不通过则 exit 1）：
- *   1. 位图尺寸 720×360，字节数 = 32400
+ *   1. 位图尺寸 1440×720，字节数 = 129600
  *   2. 500 个独立抽样点（250 随机 + 250 多边形内部点）：
  *      - 非边界格点：必须 100% 一致（数学保证）
  *      - 边界格点：单独统计，不参与硬断言
  *   3. 城市库：条目 ≥ 200，无重复（name+country），坐标合法
  *
- * 用法：node tools/build-data.mjs [ne-110m-dir]
- * 默认数据目录：%TEMP%\antipode_build\ne\110m
+ * 用法：node tools/build-data.mjs [ne-dir]   （默认 %TEMP%\antipode_build\ne\50m）
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 // ---------- 配置 ----------
-const RES = 0.5;
-const COLS = 720;
-const ROWS = 360;
+const SCALE = process.env.NE_SCALE || '50m';
+const RES = 0.25;
+const COLS = 1440;
+const ROWS = 720;
 const VERIFY_SAMPLES = 500;
 
 const root = resolve(import.meta.dirname, '..');
 const dataDir = process.argv[2]
   ? resolve(process.argv[2])
-  : join(process.env.TEMP || '', 'antipode_build', 'ne', '110m');
+  : join(process.env.TEMP || '', 'antipode_build', 'ne', SCALE);
 const outDir = join(root, 'src', 'data');
 
 // ---------- 基础工具 ----------
@@ -88,11 +91,11 @@ function cellIdx(col, row) { return row * COLS + col; }
 function clampCell(v, n) { return Math.max(0, Math.min(n - 1, v)); }
 
 // ---------- 1. 读入陆地多边形 ----------
-const landPath = join(dataDir, 'physical', 'ne_110m_land.json');
+const landPath = join(dataDir, 'physical', `ne_${SCALE}_land.json`);
 if (!existsSync(landPath)) fail(`找不到陆地数据: ${landPath}`);
 const land = JSON.parse(readFileSync(landPath, 'utf8'));
 const polys = land.features.flatMap((f) => ringsOf(f.geometry));
-console.log(`[build-data] 陆地多边形: ${polys.length} 个`);
+console.log(`[build-data] 数据源: Natural Earth ${SCALE} | 陆地多边形: ${polys.length} 个`);
 
 const t0 = Date.now();
 
@@ -108,15 +111,45 @@ const polyBoxes = polys.map((poly) => {
   const segments = xmax - xmin > 180 ? [[xmin, 180], [-180, xmax]] : [[xmin, xmax]];
   return { ymin, ymax, segments };
 });
+
+// ---------- 1.5 空间桶索引：2°×2° 桶 → 多边形下标（cellCandidate / sampleLand 共用） ----------
+// 0.25° 下有 ~104 万格 × 1421 多边形，全量 O(格×多边形) 不可行，先按桶裁剪候选。
+const BUCKET = 2;                                  // 桶边长（度）
+const BUCKET_NX = 360 / BUCKET;                    // 经度桶数
+const BUCKET_NY = 180 / BUCKET;                    // 纬度桶数
+const bucketKey = (bx, by) => by * BUCKET_NX + bx;
+const polyBuckets = new Map();
+polyBoxes.forEach((b, i) => {
+  for (const [sx0, sx1] of b.segments) {
+    const bx0 = Math.max(0, Math.floor((sx0 + 180) / BUCKET));
+    const bx1 = Math.min(BUCKET_NX - 1, Math.floor((sx1 + 180) / BUCKET));
+    const by0 = Math.max(0, Math.floor((b.ymin + 90) / BUCKET));
+    const by1 = Math.min(BUCKET_NY - 1, Math.floor((b.ymax + 90) / BUCKET));
+    for (let by = by0; by <= by1; by++) for (let bx = bx0; bx <= bx1; bx++) {
+      const k = bucketKey(bx, by);
+      if (!polyBuckets.has(k)) polyBuckets.set(k, []);
+      polyBuckets.get(k).push(i);
+    }
+  }
+});
 function cellCandidate(col, row) {
   const lon0 = -180 + col * RES, lat0 = -90 + row * RES;
   const x0 = lon0 - RES * 0.51, x1 = lon0 + RES * 1.01;
   const y0 = lat0 - RES * 0.51, y1 = lat0 + RES * 1.01;
-  for (const b of polyBoxes) {
-    if (y1 < b.ymin || y0 > b.ymax) continue;
-    for (const [sx0, sx1] of b.segments) {
-      if (x1 < sx0 || x0 > sx1) continue;
-      return true;
+  const bx0 = Math.max(0, Math.floor((x0 + 180) / BUCKET));
+  const bx1 = Math.min(BUCKET_NX - 1, Math.floor((x1 + 180) / BUCKET));
+  const by0 = Math.max(0, Math.floor((y0 + 90) / BUCKET));
+  const by1 = Math.min(BUCKET_NY - 1, Math.floor((y1 + 90) / BUCKET));
+  for (let by = by0; by <= by1; by++) for (let bx = bx0; bx <= bx1; bx++) {
+    const arr = polyBuckets.get(bucketKey(bx, by));
+    if (!arr) continue;
+    for (const i of arr) {
+      const b = polyBoxes[i];
+      if (y1 < b.ymin || y0 > b.ymax) continue;
+      for (const [sx0, sx1] of b.segments) {
+        if (x1 < sx0 || x0 > sx1) continue;
+        return true;
+      }
     }
   }
   return false;
@@ -155,11 +188,16 @@ console.log(`[build-data] 空间索引: 顶点格 ${vertexCells.size}, 边条目
 
 // ---------- 3. 栅格化（相交语义）+ 边界格识别 ----------
 function sampleLand(lat, lon) {
-  for (const poly of polys) { if (pointInPolygon(poly, lon, lat)) return true; }
+  const bx = Math.min(BUCKET_NX - 1, Math.max(0, Math.floor((lon + 180) / BUCKET)));
+  const by = Math.min(BUCKET_NY - 1, Math.max(0, Math.floor((lat + 90) / BUCKET)));
+  const arr = polyBuckets.get(bucketKey(bx, by));
+  if (!arr) return false;
+  for (const i of arr) if (pointInPolygon(polys[i], lon, lat)) return true;
   return false;
 }
 
 const bytes = new Uint8Array((COLS * ROWS) / 8);
+const EXPECTED_BYTES = (COLS * ROWS) / 8;
 const boundarySet = new Set(); // 混合格：格内既有陆又有海
 let landCells = 0;
 for (let row = 0; row < ROWS; row++) {
@@ -192,7 +230,7 @@ for (let row = 0; row < ROWS; row++) {
   }
 }
 const t2 = Date.now();
-if (bytes.length !== 32400) fail(`位图尺寸错误: ${bytes.length} 字节`);
+if (bytes.length !== EXPECTED_BYTES) fail(`位图尺寸错误: ${bytes.length} ≠ ${EXPECTED_BYTES}`);
 console.log(`[build-data] 栅格化: 陆地格 ${landCells}, 边界格(混合格) ${boundarySet.size} (${t2 - t1}ms)`);
 
 // ---------- 4. 校验：独立抽样点比对 ----------
@@ -238,10 +276,10 @@ for (const [lat, lon] of points) {
 const nonBoundary = points.length - boundaryPoints;
 console.log(`[build-data] 校验: 总 ${points.length} | 非边界格点 ${nonBoundary}（不一致 ${nonBoundaryMismatch}）| 边界格点 ${boundaryPoints}（不一致 ${boundaryMismatch}）`);
 if (nonBoundaryMismatch > 0) fail(`非边界格点不一致 ${nonBoundaryMismatch} 个（数学上应 100% 一致）`);
-console.log(`[build-data] 非边界格点一致率 100% ✅（边界格不一致 ${boundaryMismatch}/${boundaryPoints} 属 0.5° 海岸带固有模糊）`);
+console.log(`[build-data] 非边界格点一致率 100% ✅（边界格不一致 ${boundaryMismatch}/${boundaryPoints} 属 ${RES}° 海岸带固有模糊）`);
 
 // ---------- 5. 城市库 ----------
-const citiesPath = join(dataDir, 'cultural', 'ne_110m_populated_places_simple.json');
+const citiesPath = join(dataDir, 'cultural', `ne_${SCALE}_populated_places_simple.json`);
 const citiesOut = [];
 if (existsSync(citiesPath)) {
   const cc = JSON.parse(readFileSync(citiesPath, 'utf8'));
@@ -278,7 +316,7 @@ writeFileSync(join(outDir, 'data.js'),
 writeFileSync(join(outDir, 'REPORT.txt'), [
   `对跖点项目 · 数据构建报告`,
   `生成时间: ${new Date().toISOString()}`,
-  `数据源: Natural Earth 110m (公共领域)`,
+  `数据源: Natural Earth ${SCALE} (公共领域)`,
   `陆地多边形数: ${polys.length}`,
   `海陆位图: ${COLS}×${ROWS} @ ${RES}°, ${bytes.length} 字节, base64 ${b64.length} 字符`,
   `陆地格: ${landCells}, 边界格(混合格): ${boundarySet.size}`,

@@ -1,16 +1,16 @@
 /**
  * DataModule —— 内置数据加载与查询
- *   - 海陆位图（0.5° 分辨率，位编码，LSB-first）
- *   - 城市库（NE 110m 派生）
+ *   - 海陆位图（0.25° 分辨率，位编码，LSB-first；NE 50m 派生）
+ *   - 城市库（NE 50m populated places 派生，约 1250 城）
  * 依赖：APP.GeoModule（surfaceKm）
  */
 window.APP = window.APP || {};
 APP.DataModule = (function () {
   'use strict';
 
-  const RES = 0.5;
-  const COLS = 720;
-  const ROWS = 360;
+  const RES = 0.25;
+  const COLS = 1440;
+  const ROWS = 720;
 
   let landmask = null;   // Uint8Array，位图字节
   let cities = [];       // [{n,c,la,lo,p}]

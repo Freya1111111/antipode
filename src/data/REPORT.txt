@@ -1,252 +1,1257 @@
 对跖点项目 · 数据构建报告
-生成时间: 2026-08-19T01:53:46.834Z
-数据源: Natural Earth 110m (公共领域)
-陆地多边形数: 127
-海陆位图: 720×360 @ 0.5°, 32400 字节, base64 43200 字符
-陆地格: 91655, 边界格(混合格): 11021
-抽样校验: 总 500 | 非边界格点 310 一致率 100% | 边界格点 190 不一致 7
-城市库: 243 条 (去重键 name+country, 坐标已校验)
+生成时间: 2026-09-04T05:55:48.430Z
+数据源: Natural Earth 50m (公共领域)
+陆地多边形数: 1421
+海陆位图: 1440×720 @ 0.25°, 129600 字节, base64 172800 字符
+陆地格: 360073, 边界格(混合格): 34971
+抽样校验: 总 500 | 非边界格点 253 一致率 100% | 边界格点 247 不一致 7
+城市库: 1248 条 (去重键 name+country, 坐标已校验)
 ---
-Vatican City	Vatican (Holy See)	41.903282	12.453387	832
+Bombo	Uganda	0.583299	32.533299	75000
+Fort Portal	Uganda	0.671004	30.275002	42670
+Potenza	Italy	40.642002	15.798996	69060
+Campobasso	Italy	41.562999	14.655997	50762
+Aosta	Italy	45.737001	7.315003	34062
+Mariehamn	Aland	60.096996	19.949005	10682
+Ramallah	Palestine	31.902945	35.206209	24599
+Vatican City	Vatican	41.903282	12.453387	832
+Poitier	France	46.583292	0.333276	85960
+Clermont-Ferrand	France	45.779982	3.080008	233050
+Besançon	France	47.229997	6.030009	128426
+Artigas Base	Antarctica	-62.173887	-58.863864	60
+Chipata	Zambia	-13.62957	32.640013	85963
+Jinja	Uganda	0.440424	33.199927	301619
+Arua	Uganda	3.02037	30.900015	250000
+Mbale	Uganda	1.09041	34.169997	402368
+Moroto	Uganda	2.540348	34.639994	371
+Masaka	Uganda	-0.329607	31.729991	65373
+Mbarara	Uganda	-0.599616	30.650005	83700
+Otjiwarongo	Namibia	-20.459541	16.640007	24815
+Bologna	Italy	44.500422	11.340021	488172
+Cagliari	Italy	39.222398	9.103981	291511
+Catanzaro	Italy	38.900376	16.60001	95251
+Bari	Italy	41.11422	16.872758	500577
+L'Aquila	Italy	42.350398	13.390025	68503
+Ancona	Italy	43.600374	13.499941	100507
+Perugia	Italy	43.110378	12.389983	149125
+Trieste	Italy	45.650378	13.800026	216035
+Trento	Italy	46.080429	11.119983	107808
+Fort-de-France	France	14.610412	-61.080029	253995
+Gifu	Japan	35.423095	136.762753	412895
+Saint-Laurent-du-Maroni	France	5.497624	-54.032535	24287
+Caen	France	49.183754	-0.349989	190099
+Nantes	France	47.210386	-1.590017	438537
+Ajaccio	France	41.927065	8.728294	54364
+Montpellier	France	43.610399	3.869986	327254
+Dijon	France	47.330404	5.030018	169946
+Orléans	France	47.900421	1.900028	217301
+Rouen	France	49.430405	1.079975	532559
+Reims	France	49.25039	4.029976	196565
+Amiens	France	49.900377	2.300004	143086
+Nancy	France	48.683681	6.200024	268976
+Basse-terre	France	16.01041	-61.705484	307
+Novi Sad	Serbia	45.250376	19.849941	225457
+Banja Luka	Bosnia and Herzegovina	44.780405	17.179974	221738
+George Town	Cayman Islands	19.294748	-81.37157	4268
+Grand Turk	Turks and Caicos Islands	21.466427	-71.135979	5801
+Douglas	Isle of Man	54.149122	-4.480269	35854
 San Marino	San Marino	43.936096	12.44177	29579
-Vaduz	Liechtenstein	47.133724	9.516669	36281
-Lobamba	Swaziland	-26.466667	31.199997	9782
+Willemstad	Curacao	12.11229	-68.872356	146813
+Oranjestad	Aruba	12.521503	-70.025526	68775
+Vaduz	Liechtenstein	47.133724	9.51667	36281
+Capitan Arturo Prat Station	Antarctica	-62.499507	-59.683318	41
+Marambio Base	Antarctica	-64.232889	-56.650015	150
+Zucchelli Station	Antarctica	-74.619193	164.219027	80
+Rothera Station	Antarctica	-67.564776	-68.123541	130
+Palmer Station	Antarctica	-64.762413	-64.046876	46
+Base Presidente Montalva	Antarctica	-62.182744	-58.907652	150
+Carlini Base	Antarctica	-62.224144	-58.650476	60
+King Sejong Station	Antarctica	-62.224853	-58.771599	90
+Great Wall Station	Antarctica	-62.21632	-58.966696	40
+Escudero Base	Antarctica	-62.194963	-58.952666	20
+Elephant Island	Antarctica	-61.999589	-57.999985	6
+Scott Base	Antarctica	-77.846938	166.749102	85
+McMurdo Station	Antarctica	-77.732282	166.869416	1000
+Zhongshan Station	Antarctica	-69.434063	76.339298	60
+Vostok Station	Antarctica	-78.466284	106.800034	25
+Peter I Island	Antarctica	-68.795161	-90.584203	1
+Mirny Station	Antarctica	-66.57553	93.006288	169
+Mawson Station	Antarctica	-67.61452	62.875001	60
+Davis Station	Antarctica	-68.777674	78.140735	70
+Concordia Research Station	Antarctica	-74.666309	124.167036	30
+Casey Station	Antarctica	-66.286086	110.536214	200
+Amundsen–Scott South Pole Station	Antarctica	-90	176.994452	200
+Wasa Station	Antarctica	-73.049612	-13.416711	10
+Troll Station	Antarctica	-72.01629	2.533323	44
+Svea Station	Antarctica	-74.582904	-11.21669	10
+Novolazarevskaya Station	Antarctica	-71.301235	-11.850213	70
+Neumayer Station III	Antarctica	-70.890397	-7.838438	40
+Maitri Station	Antarctica	-70.78218	11.730458	65
+Halley Station	Antarctica	-76.092263	-26.474157	70
+Belgrano II Base	Antarctica	-77.866321	-34.616683	100
+Sobral Base	Antarctica	-81.179085	-40.501531	40
+Aboa Station	Antarctica	-75.049594	-13.416711	18
+San Martín Base	Antarctica	-68.116322	-67.099998	20
+Gen. O'Higgins Base	Antarctica	-63.328418	-57.889593	44
+Esperanza Base	Antarctica	-63.375329	-57.025902	250
+Orcadas Station	Antarctica	-60.732896	-44.733301	45
+Signy Research Station	Antarctica	-60.631308	-45.600703	8
+Dumont d'Urville Station	Antarctica	-66.775051	139.963684	120
+Showa Station	Antarctica	-69.030393	39.746083	60
+Gibraltar	Gibraltar	36.128342	-5.346014	187083
+Lobamba	eSwatini	-26.466667	31.199997	9782
+Edinburgh	United Kingdom	55.948328	-3.219091	504966
+Cardiff	United Kingdom	51.482619	-3.167598	861400
+Longyearbyen	Svalbard and Jan Mayen Islands	78.220971	15.620904	1232
 Luxembourg	Luxembourg	49.61166	6.130003	107260
+Turin	Italy	45.072333	7.668015	1652000
+Nouméa	New Caledonia	-22.262528	166.444285	93060
+Matsuyama	Japan	33.845543	132.765839	533541
+Rennes	France	48.100021	-1.670012	209375
+Toulouse	France	43.621905	1.447981	847000
+Limoges	France	45.829979	1.249991	152199
+Lille	France	50.651915	3.078062	1044000
+Strasbourg	France	48.579966	7.750007	439972
+Batumi	Georgia	41.600005	41.630007	155542
+Funchal	Portugal	32.649983	-16.88004	204767
+El Fasher	Sudan	13.629981	25.350018	252609
+Keetmanshoop	Namibia	-26.573896	18.129994	18039
+Swakopmund	Namibia	-22.668863	14.53502	29491
+Genoa	Italy	44.409988	8.930039	647497
+Sukhumi	Georgia	43.020021	41.020018	81546
 Palikir	Federated States of Micronesia	6.916644	158.149974	4645
 Majuro	Marshall Islands	7.103004	171.38	25400
+Agana	Guam	13.470016	144.750017	122411
 Funafuti	Tuvalu	-8.516652	179.216647	4749
-Melekeok	Palau	7.487396	134.626548	7026
+Melekeok	Palau	7.487396	134.626549	7026
 Bir Lehlou	Western Sahara	26.119167	-9.652522	500
 Monaco	Monaco	43.739646	7.406913	36371
 Tarawa	Kiribati	1.338188	173.017571	28802
 Moroni	Comoros	-11.704158	43.240244	128698
-Andorra	Andorra	42.500001	1.516486	53998
+Macau	Macau S.A.R	22.189135	113.544375	568700
+Andorra	Andorra	42.510753	1.526594	53998
+San Bernardino	United States of America	34.12233	-117.30198	1745000
+Bridgeport	United States of America	41.181925	-73.201907	1018000
+Rochester	United States of America	43.172371	-77.621896	755000
+Manchester	United Kingdom	53.47532	-2.248685	2230000
+Gujranwala	Pakistan	32.162372	74.183076	1513000
+Incheon	South Korea	37.478094	126.640288	2550000
+Benin City	Nigeria	6.342423	5.618062	1190000
+Xiamen	China	24.451938	118.078071	2519000
+Nanchong	China	30.782378	106.128051	2174000
+Neijiang	China	29.582323	105.048066	1466000
+Nanyang	China	33.002346	112.528074	1944000
+Jinxi	China	40.752287	120.828033	2426000
+Yantai	China	37.532354	121.398075	2116000
+Zaozhuang	China	34.881947	117.568077	2145000
+Suzhou	China	31.302424	120.618071	1650000
+Xuzhou	China	34.281958	117.178074	2091000
+Wuxi	China	31.581942	120.298039	1749000
+Jilin	China	43.851917	126.548097	2396000
+Chandigarh	India	30.721943	76.77806	979000
+Jammu	India	32.713733	74.844793	791000
+Sholapur	India	17.672352	75.898062	1057000
+Aurangabad	India	19.861686	75.328948	1113000
+Nasik	India	20.002365	73.778036	1473000
+Dispur	India	26.144023	91.766636	16140
+Jullundur	India	31.336866	75.567074	855000
+Allahabad	India	25.456941	81.838061	1201000
+Moradabad	India	28.843737	78.754838	787000
+Ghaziabad	India	28.662327	77.406445	1341000
+Agra	India	27.172366	78.013075	1592000
+Aligarh	India	27.894157	78.059842	805000
+Meerut	India	29.002358	77.698055	1398000
+Dhanbad	India	23.802339	86.41804	1246000
+Gwalior	India	26.200035	78.169197	978000
+Vadodara	India	22.311965	73.178073	1756000
+Rajkot	India	22.311965	70.798063	1260000
+Durazno	Uruguay	-33.410016	-56.51005	34037
+International Falls	United States of America	48.601128	-93.410846	15240
+St.  Paul	United States of America	44.943987	-93.084975	734854
+Billings	United States of America	45.788302	-108.54	104552
+Great Falls	United States of America	47.50029	-111.299987	66558
+Missoula	United States of America	46.872241	-113.993053	72856
+Minot	United States of America	48.232494	-101.295817	39439
+Fargo	United States of America	46.877228	-96.789426	162842
+Hilo	United States of America	19.705643	-155.08154	52391
+Olympia	United States of America	47.038045	-122.899434	156984
+Spokane	United States of America	47.669996	-117.419949	347705
+Vancouver	United States of America	45.630301	-122.639993	525802
+Flagstaff	United States of America	35.198096	-111.650508	63993
+Tucson	United States of America	32.206943	-110.891932	823000
+Santa Barbara	United States of America	34.410799	-119.716618	181632
+Fresno	United States of America	36.747717	-119.772984	616353
+Eureka	United States of America	40.793039	-124.150371	42398
+Colorado Springs	United States of America	38.862963	-104.791986	493654
+Reno	United States of America	39.529976	-119.82001	328585
+Elko	United States of America	40.832506	-115.761989	19252
+Albuquerque	United States of America	35.104975	-106.641331	898642
+Salem	United States of America	44.92807	-123.023897	229010
+Casper	United States of America	42.846872	-106.323243	60791
+Topeka	United States of America	39.050005	-95.669985	132091
+Kansas City	United States of America	39.109034	-94.60604	1469000
+Tulsa	United States of America	36.120003	-95.930021	946962
+Sioux Falls	United States of America	43.549989	-96.729998	155724
+Shreveport	United States of America	32.500017	-93.770023	248053
+Baton Rouge	United States of America	30.457946	-91.140158	422072
+Ft.  Worth	United States of America	32.739977	-97.340038	1440454
+Corpus Christi	United States of America	27.742814	-97.401895	277454
+Austin	United States of America	30.268895	-97.744724	1161000
+Amarillo	United States of America	35.22998	-101.829997	181766
+El Paso	United States of America	31.78193	-106.511941	753000
+Laredo	United States of America	27.506136	-99.507218	434768
+Mérida	Venezuela	8.56952	-71.182522	345489
+Burlington	United States of America	44.475798	-73.212467	93807
+Montgomery	United States of America	32.361602	-86.279189	198325
+Tallahassee	United States of America	30.449988	-84.280034	221222
+Orlando	United States of America	28.511923	-81.381976	1350000
+Jacksonville	United States of America	30.331967	-81.671933	988000
+Savannah	United States of America	32.021106	-81.109995	180187
+Columbia	United States of America	33.996861	-81.031262	398093
+Indianapolis	United States of America	39.751934	-86.171994	1436000
+Wilmington	United States of America	34.225519	-77.94502	161560
+Knoxville	United States of America	35.970012	-83.92003	655400
+Richmond	United States of America	37.551965	-77.451932	912000
+Charleston	United States of America	38.349738	-81.632728	123799
+Baltimore	United States of America	39.281516	-76.614582	2255000
+Syracuse	United States of America	43.049994	-76.150014	662577
+Puerto Ayacucho	Venezuela	5.663904	-67.623609	52526
 Port-of-Spain	Trinidad and Tobago	10.651997	-61.517031	294934
+Augusta	United States of America	44.310563	-69.779989	24042
+Sault Ste. Marie	United States of America	46.495261	-84.345276	83805
+Atakpamé	Togo	7.530043	1.120024	80683
+Sousse	Tunisia	35.829995	10.625026	327004
+Taizz	Yemen	13.606398	44.037474	751000
+Sitka	United States of America	57.060398	-135.327549	8931
+Lviv	Ukraine	49.83498	24.029995	803880
+Odessa	Ukraine	46.491962	30.708055	991000
+Zhytomyr	Ukraine	50.245575	28.662167	282192
+Dnipro	Ukraine	48.481918	34.998078	1050000
+Donetsk	Ukraine	48.001947	37.828034	988000
+Kharkiv	Ukraine	50.001929	36.248079	1461000
+Türkmenbaşy	Turkmenistan	40.023047	52.969676	68292
+Bukhara	Uzbekistan	39.780012	64.43001	319476
+Nukus	Uzbekistan	42.470003	59.615007	230006
+Türkmenabat	Turkmenistan	39.110002	63.580036	234817
+Mary	Turkmenistan	37.600016	61.833321	178708
+Andijan	Uzbekistan	40.790002	72.339967	650000
+Haiphong	Vietnam	20.831952	106.678147	1969000
+Da Nang	Vietnam	16.060039	108.249971	1000000
+Kabwe	Zambia	-14.440011	28.449984	188979
+Mufulira	Zambia	-12.549997	28.25997	153624
+Kitwe	Zambia	-12.810033	28.220024	404901
+Livingstone	Zambia	-17.860009	25.860013	165480
+Chitungwiza	Zimbabwe	-18.000001	31.100003	340360
+Douala	Cameroon	4.062356	9.708045	1906000
+Birmingham	United Kingdom	52.47692	-1.921943	2285000
+Belfast	United Kingdom	54.594245	-5.928178	450406
+İzmir	Turkey	38.438096	27.149848	2587000
+Bursa	Turkey	40.201933	29.068052	1492000
+Samsun	Turkey	41.279998	36.343663	609339
+Konya	Turkey	37.876958	32.473064	919000
+Adana	Turkey	36.996935	35.318058	1293000
+Gulu	Uganda	2.779997	32.280034	146858
 Kigali	Rwanda	-1.951644	30.058586	860000
-Mbabane	Swaziland	-26.316651	31.133335	90138
+Cottica	Suriname	3.850009	-54.233289	29210
+Córdoba	Spain	37.879999	-4.770004	321376
+Niamey	Niger	13.491643	7.096404	232555
+Tahoua	Niger	14.899981	5.259927	115956
+Constanța	Romania	44.202662	28.609974	303399
+Luleå	Sweden	65.596635	22.158378	48638
+Sundsvall	Sweden	62.400053	17.316658	73389
+Iași	Romania	47.168347	27.574947	325914
+Surat Thani	Thailand	9.150099	99.340127	157627
+Chiang Mai	Thailand	18.799975	98.980046	397211
+Nakhon Ratchasima	Thailand	15.000026	102.10001	334984
+Mbabane	eSwatini	-26.316651	31.133335	90138
+Piura	Peru	-5.210032	-80.629973	396932
+Arequipa	Peru	-16.418048	-71.531957	815000
+Chimbote	Peru	-9.070003	-78.569995	349846
+Pucallpa	Peru	-8.368909	-74.534996	310750
+Iquitos	Peru	-3.750018	-73.25001	458729
+Huancayo	Peru	-12.08	-75.20002	412733
+Ciudad del Este	Paraguay	-25.5167	-54.616057	320872
+Ponta Delgada	Portugal	37.748302	-25.666584	61526
+Vigo	Spain	42.220019	-8.729995	378952
+Bilbao	Spain	43.249981	-2.929987	875552
+Kaolack	Senegal	14.149975	-16.10001	277812
+Kaédi	Senegal	16.150008	-13.499988	21656
+Geneina	Sudan	13.450017	22.440015	162981
+Medina	Saudi Arabia	24.501935	39.578057	1010000
+Tabuk	Saudi Arabia	28.383835	36.554967	547957
 Juba	South Sudan	4.829975	31.580026	111975
+Malakal	South Sudan	9.536897	31.65599	160765
+Omdurman	Sudan	15.616681	32.480022	2395159
+Al-Ubayyid	Sudan	13.18329	30.216698	393311
 The Hague	Netherlands	52.080037	4.269961	1406000
+Kristiansand	Norway	58.14562	7.974984	63814
 Ljubljana	Slovenia	46.055288	14.514969	314807
 Bratislava	Slovakia	48.150018	17.116981	423737
+Hammerfest	Norway	70.66128	23.688001	10000
 Doha	Qatar	25.286556	51.532968	1450000
-Podgorica	Montenegro	42.465973	19.266307	145850
-Sri Jawewardenepura Kotte	Sri Lanka	6.900004	79.949993	115826
-Baguio City	Philippines	16.429991	120.569943	447824
+Quetta	Pakistan	30.221947	67.023048	768000
+Larkana	Pakistan	27.561766	68.206782	364033
+Springbok	South Africa	-29.66673	17.883291	10438
+Upington	South Africa	-28.460034	21.230011	71373
+Worcester	South Africa	-33.640028	19.43994	127597
+George	South Africa	-33.950035	22.45004	174582
+Tete	Mozambique	-16.170035	33.580007	129316
+Pemba	Mozambique	-12.983046	40.532347	110643
+Nampula	Mozambique	-15.136041	39.293043	388526
+Welkom	South Africa	-27.969987	26.729986	431944
+Xai-Xai	Mozambique	-25.039984	33.640003	128805
+Goroka	Papua New Guinea	-6.083312	145.385482	39699
+Mt.  Hagen	Papua New Guinea	-5.863222	144.21682	59064
+Rabaul	Papua New Guinea	-4.20549	152.143431	8074
+Lae	Papua New Guinea	-6.732988	146.990035	131052
+David	Panama	8.433321	-82.433325	110037
+Oujda	Morocco	34.690013	-1.909972	409391
+Safi	Morocco	32.319977	-9.239989	353476
+Podgorica	Montenegro	42.465972	19.266307	145850
+Quelimane	Mozambique	-17.880008	36.889986	188964
+East London	South Africa	-32.970043	27.87002	338627
+Middelburg	South Africa	-31.500004	25.009987	18164
+Nalchik	Russia	43.498106	43.617947	307866
+Stavropol	Russia	45.050001	41.980011	363064
+Ugolnye Kopi	Russia	64.733295	177.699995	3367
+Kaliningrad	Russia	54.700006	20.497343	434954
+Pskov	Russia	57.829996	28.32994	201990
+Bryansk	Russia	53.259991	34.429981	427236
+Smolensk	Russia	54.782688	32.047336	320991
+Petrozavodsk	Russia	61.781318	34.361223	265025
+Tver	Russia	56.859978	35.889995	400212
+Vologda	Russia	59.209989	39.919982	294889
+Yaroslavl	Russia	57.619983	39.87001	606730
+Rostov	Russia	47.236594	39.71071	1052000
+Sochi	Russia	43.590012	39.729967	327608
+Krasnodar	Russia	45.019977	39.000038	649851
+Penza	Russia	53.180021	44.999982	512602
+Ryazan	Russia	54.619959	39.719994	520173
+Voronezh	Russia	51.66539	39.186843	844000
+Magnitogorsk	Russia	53.422694	58.980007	413351
+Chelyabinsk	Russia	55.156937	61.436722	1091000
+Vorkuta	Russia	67.5	64.009984	80039
+Kirov	Russia	58.590053	49.669981	457437
+Nizhny Tagil	Russia	57.920016	59.974985	381116
+Astrakhan	Russia	46.348655	48.054989	502533
+Orenburg	Russia	51.779978	55.110011	550204
+Saratov	Russia	51.581936	46.02805	843000
+Ulyanovsk	Russia	54.329977	48.410006	640680
+Omsk	Russia	54.991934	73.398008	1135000
+Tyumen	Russia	57.140012	65.529995	519119
+Novokuznetsk	Russia	53.750012	87.114982	539616
+Kemerovo	Russia	55.339967	86.08998	477090
+Grozny	Russia	43.318685	45.698699	226100
+Kandy	Sri Lanka	7.279981	80.670001	111701
+Sri Jayawardenepura Kotte	Sri Lanka	6.900004	79.949993	115826
+Daejeon	South Korea	36.337491	127.423082	1468000
+Gwangju	South Korea	35.172911	126.908488	1440000
+Busan	South Korea	35.096999	129.008102	3480000
+Zamboanga	Philippines	6.921923	122.078085	773000
+Laoag	Philippines	18.198849	120.59361	207048
+Baguio	Philippines	16.429991	120.569943	447824
+General Santos	Philippines	6.110827	125.174726	950530
+Ust-Ilimsk	Russia	57.98996	102.633311	100271
+Angarsk	Russia	52.560007	103.920003	243158
+Abakan	Russia	53.703685	91.445002	167289
+Norilsk	Russia	69.340017	88.224992	165873
+Khatanga	Russia	72.041144	102.465001	3205
+Kyzyl	Russia	51.7067	94.383066	108240
+Ulan-Ude	Russia	51.824988	107.624996	360278
+Blagoveshchensk	Russia	50.266607	127.533342	221296
+Bukachacha	Russia	52.983341	116.916625	3372
+Dalnegorsk	Russia	44.537216	135.517247	8123
+Ambarchik	Russia	69.651006	162.333595	0
+Batagay	Russia	67.655985	134.635027	4266
+Chokurdakh	Russia	70.618311	147.89458	2506
+Ust-Nera	Russia	64.566587	143.199983	9148
+Lensk	Russia	60.725271	114.94703	25589
+Aldan	Russia	58.602998	125.38939	24426
+Mirny	Russia	62.540019	113.961354	40308
+Zhigansk	Russia	66.769709	123.371115	3237
+Okhotsk	Russia	59.383002	143.217036	5570
+Khabarovsk	Russia	48.454987	135.120011	579000
+Okha	Russia	53.573899	142.947853	26560
+Yuzhno Sakhalinsk	Russia	46.964974	142.740011	176484
+Mexicali	Mexico	32.651928	-115.481962	885000
+La Paz	Mexico	24.139959	-110.319995	189767
+Torreón	Mexico	25.571999	-103.421949	1144000
+Culiacán	Mexico	24.831941	-107.381914	809000
+Nogales	Mexico	31.305	-110.944996	178097
+Hermosillo	Mexico	29.098881	-110.954065	595811
+Guaymas	Mexico	27.930012	-110.889986	103449
+San Luis Potosí	Mexico	22.171922	-101.001941	992000
+Matamoros	Mexico	25.879982	-97.500002	538785
+Nuevo Laredo	Mexico	27.499987	-99.550007	349550
+Colima	Mexico	19.229975	-103.72001	223287
+Campeche	Mexico	19.82999	-90.49999	205212
+Oaxaca	Mexico	17.08269	-96.66995	530728
+León	Mexico	21.151933	-101.701976	1488000
+Maiduguri	Nigeria	11.851906	13.158067	896000
+Port Harcourt	Nigeria	4.811948	7.008055	1020000
+Makurdi	Nigeria	7.729979	8.530011	292645
+Ibadan	Nigeria	7.381972	3.928036	2628000
+Ogbomosho	Nigeria	8.131952	4.238043	951000
+Warri	Nigeria	5.519959	5.76	830106
+Kaduna	Nigeria	10.521961	7.438054	1442000
+Gdańsk	Poland	54.359975	18.64004	740000
+Kraków	Poland	50.061925	19.958066	756000
+Dalandzadgad	Mongolia	43.583553	104.440281	15093
+Wonsan	North Korea	39.160489	127.430816	329207
+Sinuiju	North Korea	40.085859	124.421284	288112
+Dund-Us	Mongolia	48.016641	91.633259	30500
+Choibalsan	Mongolia	48.066587	114.506023	33376
+Lüderitz	Namibia	-26.648	15.159426	15137
+Walvis Bay	Namibia	-22.957528	14.505306	52058
+Mwanza	Tanzania	-2.520015	32.930021	493944
+Morogoro	Tanzania	-6.820011	37.660016	250902
 Dodoma	Tanzania	-6.183306	35.750004	218269
-Bern	Switzerland	46.916683	7.466975	275329
+Arusha	Tanzania	-3.360016	36.669999	341136
+Bern	Switzerland	46.916683	7.466976	275329
+Malmö	Sweden	55.599424	13.02306	269349
 Laayoune	Morocco	27.149982	-13.200006	188084
+Ternate	Indonesia	0.792961	127.363016	187521
+Ambon	Indonesia	-3.716687	128.200019	355596
+Raba	Indonesia	-8.449989	118.766642	106101
+Jayapura	Indonesia	-2.532986	140.69998	169341
+Florence	Italy	43.780001	11.25	1500000
+Catania	Italy	37.499971	15.079999	674542
 Pristina	Kosovo	42.66671	21.165984	465186
+Meru	Kenya	0.059982	37.640017	47226
+Eldoret	Kenya	0.520006	35.269981	353381
+Banda Aceh	Indonesia	5.549983	95.320011	513698
+George Town	Malaysia	5.413613	100.329368	2500000
+Zhangye	China	38.929987	100.450034	230728
+Wuwei	China	37.928007	102.641011	493092
+Dunhuang	China	40.142678	94.662015	140094
+Tianshui	China	34.601964	105.918038	1225000
+Dulan	China	36.16659	98.266601	100
+Golmud	China	36.416626	94.883345	107092
+Yulin	China	22.63192	110.148064	1127000
+Bose	China	23.899716	106.613327	175282
+Wuzhou	China	23.480025	111.320016	442315
+Liupanshui	China	26.596381	104.831386	1221000
+Quanzhou	China	24.901962	118.578041	1463000
+Hefei	China	31.851977	117.278068	2035000
+Zhanjiang	China	21.20193	110.378076	1590000
+Shaoguan	China	24.799971	113.579982	720266
+Balikpapan	Indonesia	-1.250015	116.830016	445905
+Kuching	Malaysia	1.52997	110.329999	570407
+Antsiranana	Madagascar	-12.276502	49.311526	82937
+Fianarantsoa	Madagascar	-21.433331	47.083265	184184
+Mahajanga	Madagascar	-15.670014	46.345016	154657
+Toliara	Madagascar	-23.356831	43.689984	115319
+Surakarta	Indonesia	-7.564979	110.825008	555308
+Bandar Lampung	Indonesia	-5.428073	105.268052	865000
+Tanjung Pandan	Indonesia	-2.750027	107.650008	62374
+Malang	Indonesia	-7.978046	112.608069	805000
+Kupang	Indonesia	-10.178669	123.582989	282396
+Parepare	Indonesia	-4.016668	119.633307	87776
+Cuenca	Ecuador	-2.899992	-78.999995	286878
+Santa Cruz	Ecuador	-0.533315	-90.35	11262
+Limón	Costa Rica	10.000021	-83.03334	85001
+Santiago de Cuba	Cuba	20.025017	-75.821326	555865
+Santiago	Dominican Republic	19.50001	-70.670012	1550753
+Manizales	Colombia	5.059987	-75.52	375848
+Pasto	Colombia	1.213607	-77.281107	382236
+Barranquilla	Colombia	10.961934	-74.801913	1798000
 Roseau	Dominica	15.301016	-61.387013	23336
+Mbandaka	Congo (Kinshasa)	0.040035	18.260012	274996
+Moundou	Chad	8.549981	16.090015	156705
+Suez	Egypt	30.004976	32.549941	508335
+Bur Said	Egypt	31.25999	32.290008	623864
+El Faiyum	Egypt	29.310031	30.839967	316772
+Aswan	Egypt	24.087508	32.898911	313442
+Asyut	Egypt	27.18998	31.179947	420585
+Kisangani	Congo (Kinshasa)	0.520006	25.22	578470
+Assab	Eritrea	13.010018	42.729991	105496
 Djibouti	Djibouti	11.595014	43.148002	923000
-Putrajaya	Malaysia	2.91402	101.701947	67964
+Dresden	Germany	51.049971	13.750003	617515
+Xigaze	China	29.250009	88.88335	80000
+Shache	China	38.426142	77.250003	851374
+Yining	China	43.900019	81.350011	542507
+Altay	China	47.866599	88.116626	142000
+Putrajaya	Malaysia	2.932515	101.695037	67964
+Shizuishan	China	39.233276	106.769028	136570
+Ankang	China	32.679981	109.020002	1100000
+Houma	China	35.619982	111.209997	102400
+Yueyang	China	29.381999	113.098065	826000
+Hengyang	China	26.881971	112.58807	1016000
+Mianyang	China	31.464828	104.689993	1396000
+Xichang	China	27.880015	102.299998	379993
+Baoshan	China	25.119977	99.15001	1000000
+Gejiu	China	23.37998	103.150076	149105
+Shijiazhuang	China	38.05196	114.478032	2417000
+Handan	China	36.581921	114.478032	1631000
+Anshan	China	41.116967	122.938085	1639000
+Dalian	China	38.924784	121.627885	3167000
+Qingdao	China	36.091925	120.328063	2866000
+Linyi	China	35.081935	118.32803	2082000
+Huaiyin	China	33.585165	119.065967	1264000
+Wenzhou	China	28.021927	120.648147	2350000
+Ningbo	China	29.881917	121.548092	1923000
+Fukuoka	Japan	33.596961	130.408068	2792000
+Miyazaki	Japan	31.918244	131.418376	324384
+Naha	Japan	26.207172	127.672972	905238
+Kōchi	Japan	33.562433	133.537523	335570
+Gorontalo	Indonesia	0.549978	123.070048	365497
+Tongliao	China	43.621905	122.268048	884000
+Hohhot	China	40.821921	111.65805	1726000
+Chifeng	China	42.271961	118.948044	1277000
+Ulan Hot	China	46.080016	122.080031	241894
+Hailar	China	49.19998	119.700022	231171
+Jiamusi	China	46.831967	130.348072	1020000
+Bei'an	China	48.246263	126.528604	154936
+Daqing	China	46.581905	124.998062	1693000
+Jixi	China	45.301906	130.968085	965000
+Nagoya	Japan	35.156943	136.913046	3230000
+Nagano	Japan	36.649997	138.170005	594311
+Kushiro	Japan	42.974959	144.374691	198566
+Hakodate	Japan	41.79498	140.739978	302984
 Kyoto	Japan	35.031938	135.748052	1805000
+Sendai	Japan	38.268441	140.869667	2250000
+Sakata	Japan	38.920039	139.850058	100446
+Bandundu	Congo (Kinshasa)	-3.309993	17.379962	118211
+Kananga	Congo (Kinshasa)	-5.888096	22.398072	765000
+Kasongo	Congo (Kinshasa)	-4.450027	26.660016	63000
+Mbuji-Mayi	Congo (Kinshasa)	-6.148081	23.59805	1295000
+Kalemie	Congo (Kinshasa)	-5.933295	29.200016	206257
+Butembo	Congo (Kinshasa)	0.130004	29.280011	286403
+Goma	Congo (Kinshasa)	-1.678799	29.221787	144124
+Mzuzu	Malawi	-11.459987	34.01998	110201
+Blantyre	Malawi	-15.790007	34.989947	584877
+Quetzaltenango	Guatemala	14.829959	-91.520006	575263
 Banjul	The Gambia	13.453876	-16.591701	43094
-Skopje	Macedonia	42.000006	21.433461	494087
+Faridabad	India	28.435279	77.314721	1394000
+Srinagar	India	34.069474	74.828309	1140000
+Vijayawada	India	16.521905	80.628057	1137000
+Thiruvananthapuram	India	8.515521	76.925191	954000
+Kochi	India	10.016953	76.22197	1519000
+Cuttack	India	20.470002	85.889941	580000
+Hubballi	India	15.361924	75.12307	890000
+Mangaluru	India	12.900025	74.849994	776632
+Mysuru	India	12.31193	76.658067	887000
+Kalaburagi	India	17.34996	76.820003	483615
+Kolhapur	India	16.7	74.220007	750000
+Nanded	India	19.197259	77.308337	623708
+Akola	India	20.709988	77.010018	503502
+Guwahati	India	26.161963	91.768049	983000
+Kayes	Congo (Brazzaville)	-4.180017	13.280006	62521
+Franceville	Gabon	-1.633299	13.583295	42967
+Bordeaux	France	44.851959	-0.596959	803000
+Marseille	France	43.291925	5.373064	1400000
+Le Havre	France	49.504974	0.10497	242124
+Gao	Mali	16.26659	-0.050008	116967
+Coihaique	Chile	-45.569997	-72.070004	45787
+Arica	Chile	-18.500022	-70.289984	185999
+Copiapó	Chile	-27.371779	-70.329955	129280
+La Serena	Chile	-29.899998	-71.249977	154521
+Los Angeles	Chile	-37.479741	-72.346924	145239
+Narsarsuaq	Greenland	61.166588	-45.416618	145
+Sisimiut	Greenland	66.950008	-53.666606	5227
+Upernavik	Greenland	72.709367	-56.141675	1129
+Qaanaaq	Greenland	77.46655	-69.22964	616
+Nouadhibou	Mauritania	20.900002	-17.056024	86738
+Kayes	Mali	14.449982	-11.44001	77207
+Ayoun el Atrous	Mauritania	16.666591	-9.616659	1423
+Ségou	Mali	13.439992	-6.260016	122952
+Skopje	North Macedonia	42.000006	21.433461	494087
+Al Jawf	Libya	24.199981	23.289989	24132
+Tmassa	Libya	26.366645	15.800007	500
+Misrata	Libya	32.379973	15.099998	386120
+Zuwara	Libya	32.93441	12.079149	180310
+Kirkuk	Iraq	35.472239	44.392267	601433
+Mosul	Iraq	36.346948	43.143059	1316000
+Najaf	Iraq	32.000332	44.335371	665552
+Bahir Dar	Ethiopia	11.600053	37.383289	206748
+Mekele	Ethiopia	13.499989	39.469983	95856
+Dire Dawa	Ethiopia	9.589995	41.860018	252279
+Rovaniemi	Finland	66.500035	25.715939	34781
+Vaasa	Finland	63.099984	21.600015	57014
+Tampere	Finland	61.500005	23.750013	259279
+Aqtobe	Kazakhstan	50.280017	57.169988	262457
+Rudniy	Kazakhstan	52.952697	63.130038	124000
+Qyzylorda	Kazakhstan	44.800016	65.464986	300000
+Atyrau	Kazakhstan	47.112691	51.920024	182753
+Ekibastuz	Kazakhstan	51.729981	75.31994	127868
+Pavlodar	Kazakhstan	52.299998	76.950021	329002
+Semey	Kazakhstan	50.434995	80.275038	311353
+Oskemen	Kazakhstan	49.990035	82.614947	319067
+Yazd	Iran	31.920053	54.370004	477905
+Ahvaz	Iran	31.281934	48.718067	996000
+Basra	Iraq	30.51547	47.811611	870000
+Bandar-e-Abbas	Iran	27.20406	56.272135	461499
+Hamadan	Iran	34.796027	48.515013	528256
+Tabriz	Iran	38.088237	46.2993	1413000
+Ludhiana	India	30.929708	75.870312	1649000
+Kota	India	25.181945	75.833053	827000
+Jodhpur	India	26.293712	73.014827	995000
+Shymkent	Kazakhstan	42.320012	69.595018	465392
+Taraz	Kazakhstan	42.899977	71.364987	358153
+Lucknow	India	26.856985	80.913053	2695000
+Saharanpur	India	29.970017	77.550036	484873
+Ranchi	India	23.371952	85.32808	1044000
+Bhagalpur	India	25.229996	86.980003	361548
+Raipur	India	21.23694	81.633061	875000
+Jabalpur	India	23.177003	79.953112	1285000
+Indore	India	22.717005	75.863077	2026000
+Puducherry	India	11.934994	79.83	227411
+Salem	India	11.671943	78.178129	873000
+Tiruchirappalli	India	10.800541	78.687512	951000
+Pointe-Noire	Congo (Brazzaville)	-4.770007	11.880039	659084
+Kankan	Guinea	10.389998	-9.310011	114009
+Nzérékoré	Guinea	7.760003	-8.829988	168121
+Bouaké	Ivory Coast	7.689982	-5.030014	567481
+St.-Denis	France	-20.878895	55.448078	190047
+Rio Branco	Brazil	-9.966589	-67.800007	257642
+São Luís	Brazil	-2.514039	-44.267937	1038000
+Porto Velho	Brazil	-8.750023	-63.900012	306180
+Alvorada	Brazil	-12.470002	-49.082002	10232
+Corumbá	Brazil	-19.016011	-57.650006	96520
+Belo Horizonte	Brazil	-19.91308	-43.91695	5575000
+Montes Claros	Brazil	-16.720027	-43.860021	332379
+Uberlândia	Brazil	-18.899998	-48.279984	563536
+Colíder	Brazil	-10.817287	-55.45058	27139
+Alta Floresta	Brazil	-9.90003	-55.909983	40466
+Cuiabá	Brazil	-15.567661	-56.086931	806000
+Pelotas	Brazil	-31.750014	-52.330021	320674
+Caxias do Sul	Brazil	-29.17999	-51.17004	381270
+Ponta Grossa	Brazil	-25.090007	-50.16005	292177
+Teresina	Brazil	-5.093055	-42.781955	907000
+Maceió	Brazil	-9.61805	-35.73192	1186000
+Vitória da Conquista	Brazil	-14.850012	-40.839998	308204
+Barreiras	Brazil	-12.139997	-45.000003	158292
+Vila Velha	Brazil	-20.338046	-40.290233	1209091
+Natal	Brazil	-5.778077	-35.24195	1088000
+Thompson	Canada	55.749942	-97.866621	13727
+Brandon	Canada	49.833275	-99.949982	28418
+Fort Smith	Canada	60.000019	-111.883336	518
+Fort McMurray	Canada	56.733319	-111.383315	21863
+Peace River	Canada	56.233323	-117.283291	5340
+Fort St. John	Canada	56.249989	-120.833281	18776
+Iqaluit	Canada	63.750459	-68.500192	6124
+Cambridge Bay	Canada	69.116956	-105.033315	1477
+Kugluktuk	Canada	67.798663	-115.12535	1302
+Chesterfield Inlet	Canada	63.33829	-90.700082	374
+Arviat	Canada	61.108592	-94.058607	1868
+Taloyoak	Canada	69.533313	-93.53332	774
+Igloolik	Canada	69.256535	-81.793592	1612
+Dawson City	Canada	64.066644	-139.416669	1319
+Timmins	Canada	48.466588	-81.333315	34974
+North Bay	Canada	46.300002	-79.449993	50170
+Kuujjuarapik	Canada	55.281495	-77.765832	1243
+Kuujjuaq	Canada	58.100005	-68.399996	1273
+Sydney	Canada	46.066114	-60.179981	37538
+Labrador City	Canada	52.941431	-66.915875	10313
+Ebolowa	Cameroon	2.900015	11.150006	87875
+Bambari	Central African Republic	5.76196	20.667203	62098
+Venice	Italy	45.438659	12.334999	270816
+El Calafate	Argentina	-50.333324	-72.300016	8000
+San Juan	Argentina	-31.550026	-68.519988	447048
+Rawson	Argentina	-43.300007	-65.099991	26335
+Neuquén	Argentina	-38.95004	-68.059991	242092
+Trinidad	Bolivia	-14.833372	-64.899977	84259
+Santa Rosa	Argentina	-36.620001	-64.299988	111424
+Bariloche	Argentina	-41.149957	-71.3	95394
+Salta	Argentina	-24.783359	-65.416638	512686
+Tucumán	Argentina	-26.814054	-65.21857	830000
+Formosa	Argentina	-26.172835	-58.182816	221383
+Santa Fe	Argentina	-31.623872	-60.690001	489505
+Rosario	Argentina	-32.949184	-60.668253	1203000
+Campinas	Brazil	-22.907898	-47.055885	2791000
+Sorocaba	Brazil	-23.490002	-47.469981	563281
+Ribeirão Preto	Brazil	-21.17004	-47.829985	551267
+Petrolina	Brazil	-9.38001	-40.509967	260985
+Bamenda	Cameroon	5.959984	10.150016	445299
+Garoua	Cameroon	9.300012	13.390025	436899
+Herat	Afghanistan	34.330009	62.169993	481009
+Mazar-i-Sharif	Afghanistan	36.699994	67.100028	458151
+Battambang	Cambodia	13.100013	103.200047	154773
+Siem Reap	Cambodia	13.366638	103.850033	109398
+Malanje	Angola	-9.54	16.340026	125856
+Benguela	Angola	-12.578264	13.407233	151226
+Lubango	Angola	-14.910008	13.490019	125632
+Moçâmedes	Angola	-15.190043	12.160022	132900
+Tarija	Bolivia	-21.516685	-64.749986	159269
 Bridgetown	Barbados	13.102003	-59.616527	191152
+Annaba	Algeria	36.920006	7.759981	503524
+Parakou	Benin	9.34001	2.620036	188853
 Porto-Novo	Benin	6.483311	2.616626	300000
+Constantine	Algeria	36.359989	6.599948	605179
+Brest	Belarus	52.099984	23.69999	300715
+Khulna	Bangladesh	22.841933	89.558055	1553000
+Francistown	Botswana	-21.17004	27.500016	89979
+Mahalapye	Botswana	-23.1	26.820006	50744
+Serowe	Botswana	-22.390017	26.710039	48573
+Katherine	Australia	-14.466625	132.266593	10141
+Busselton	Australia	-33.65641	115.348659	10214
+Mandurah	Australia	-32.523483	115.747057	73356
+Broome	Australia	-17.961771	122.230768	13218
+Kalgoorlie	Australia	-30.735399	121.460018	36852
+Albany	Australia	-35.016947	117.891605	26445
+Port Hedland	Australia	-20.310402	118.606032	14288
+Karratha	Australia	-20.730377	116.870013	16796
+Geraldton	Australia	-28.76663	114.599971	27258
+Griffith	Australia	-34.290014	146.040016	15455
+Orange	Australia	-33.279998	149.099984	39329
+Dubbo	Australia	-32.259957	148.597327	31574
+Armidale	Australia	-30.512312	151.667476	22673
+Broken Hill	Australia	-31.94995	141.433114	17395
+Port Lincoln	Australia	-34.733243	135.86658	13630
+Whyalla	Australia	-33.025027	137.561412	22559
+Portland	Australia	-38.34	141.590003	11808
+Bendigo	Australia	-36.759993	144.28002	81657
+Wangaratta	Australia	-36.360017	146.3	14022
+Windorah	Australia	-25.433242	142.650197	158
+Mount Isa	Australia	-20.723865	139.490028	33200
+Rockhampton	Australia	-23.363911	150.520001	65850
+Cairns	Australia	-16.88784	145.763331	154225
+Gold Coast	Australia	-28.081504	153.448246	527660
+Devonport	Australia	-41.192668	146.331102	19317
+Bobo Dioulasso	Burkina Faso	11.179975	-4.289981	360106
+Rajshahi	Bangladesh	24.37693	88.603074	810000
+Mandalay	Myanmar	21.971934	96.083083	1300000
+Sittwe	Myanmar	20.139997	92.880005	179032
 Bujumbura	Burundi	-3.376087	29.360006	331700
-Kingstown	Saint Vincent and the Grenadines	13.148279	-61.212062	49485
-Castries	Saint Lucia	14.001973	-61.000008	37963
-Basseterre	Saint Kitts and Nevis	17.30203	-62.717009	21887
+Pago Pago	American Samoa	-14.276611	-170.706645	12576
+Kingstown	Saint Vincent and the Grenadines	13.155756	-61.220236	49485
+Castries	Saint Lucia	14.007875	-60.992875	37963
+Basseterre	Saint Kitts and Nevis	17.302031	-62.717009	21887
+Las Palmas	Spain	28.099976	-15.429999	378495
+Berbera	Somaliland	10.43555	45.016415	242344
 Port Louis	Mauritius	-20.166639	57.499994	595491
+Gaza City	Palestine	31.529999	34.445019	505700
 Saint George's	Grenada	12.052633	-61.741643	33734
+Papeete	French Polynesia	-17.533363	-149.566669	131695
 Manama	Bahrain	26.236136	50.583052	563920
-Saint John's	Antigua and Barbuda	17.118037	-61.850034	35499
-Montevideo	Uruguay	-34.856096	-56.172998	1513000
+Freeport	The Bahamas	26.533276	-78.700013	25383
+Saint John's	Antigua and Barbuda	17.118036	-61.850034	35499
+Taichung	Taiwan	24.152078	120.681667	2629323
+Napier	New Zealand	-39.490001	176.926451	57800
+Manukau	New Zealand	-36.99997	174.884971	375600
+Hamilton	New Zealand	-37.778269	175.289578	148200
+Blenheim	New Zealand	-41.513517	173.954958	30300
+Dunedin	New Zealand	-45.885423	170.491016	117700
+Leh	India	34.161559	77.572291	30870
+Amaravati	India	16.533658	80.52432	5800000
+Kozhikode	India	11.252382	75.768044	953000
+Bhubaneswar	India	20.272374	85.825414	844000
+Jamshedpur	India	22.789481	86.195573	1300000
+Montevideo	Uruguay	-34.905376	-56.186823	1513000
+Helena	United States of America	46.592749	-112.035291	38725
+Bismarck	United States of America	46.808317	-100.783316	63871
+Boise	United States of America	43.60859	-116.22749	338071
+San Jose	United States of America	37.330943	-121.888179	1668000
+Sacramento	United States of America	38.576967	-121.471984	1604000
+Las Vegas	United States of America	36.164763	-115.151362	1823000
+Santa Fe	United States of America	35.686929	-105.937239	92681
+Portland	United States of America	45.52197	-122.681936	1875000
+Salt Lake City	United States of America	40.776962	-111.931998	966000
+Cheyenne	United States of America	41.140007	-104.819711	72927
+Des Moines	United States of America	41.57998	-93.619981	380655
+Omaha	United States of America	41.240001	-96.00999	877110
+Oklahoma City	United States of America	35.471989	-97.520629	788000
+Pierre	United States of America	44.368337	-100.350552	13879
+San Antonio	United States of America	29.419848	-98.492693	1473000
+San Cristóbal	Venezuela	7.770003	-72.249967	438798
+Valencia	Venezuela	10.231927	-67.981967	1770000
+Jackson	United States of America	32.298815	-90.184997	250902
+Raleigh	United States of America	35.772696	-78.647035	1163515
+Cleveland	United States of America	41.471933	-81.696944	1890000
+Cincinnati	United States of America	39.163831	-84.458868	1636000
+Nashville	United States of America	36.17192	-86.781931	877000
+Memphis	United States of America	35.144701	-90.028777	1081000
+Norfolk	United States of America	36.849959	-76.280006	1047869
+Milwaukee	United States of America	43.029608	-87.916673	1388000
+Buffalo	United States of America	42.881924	-78.881948	1016000
+Pittsburgh	United States of America	40.431945	-80.001931	1838000
+Ciudad Guayana	Venezuela	8.370017	-62.619987	746535
 Lomé	Togo	6.133883	1.220811	1452000
 Tunis	Tunisia	36.802778	10.179678	2412500
+Kodiak	United States of America	57.789998	-152.406987	9461
+Cold Bay	United States of America	55.200001	-162.715092	200
+Bethel	United States of America	60.793303	-161.755796	6228
+Point Hope	United States of America	68.347726	-166.80802	461
+Utqiaġvik	United States of America	71.29057	-156.78858	4336
+Nome	United States of America	64.5061	-165.406374	3485
+Valdez	United States of America	61.135996	-146.348287	4036
+Juneau	United States of America	58.303386	-134.400712	30711
+Fairbanks	United States of America	64.836984	-147.710659	56993
+Prudhoe Bay	United States of America	70.292181	-148.66936	2500
+Sevastopol	Russia	44.603925	33.524395	379200
 Abu Dhabi	United Arab Emirates	24.466684	54.366593	603492
 Ashgabat	Turkmenistan	37.949995	58.383299	727700
+Samarkand	Uzbekistan	39.670019	66.944999	708000
 Lusaka	Zambia	-15.414698	28.281382	1328000
 Harare	Zimbabwe	-17.815844	31.042764	1572000
+Bulawayo	Zimbabwe	-20.169998	28.580002	699385
 Dili	East Timor	-8.559388	125.579456	234331
 Port Vila	Vanuatu	-17.73335	168.316641	44040
 Tegucigalpa	Honduras	14.103991	-87.219475	946000
 Georgetown	Guyana	6.801974	-58.167029	264350
-Reykjavík	Iceland	64.150024	-21.950014	166212
+Reykjavík	Iceland	64.143459	-21.936546	166212
 Port-au-Prince	Haiti	18.54297	-72.33798	1998000
+Glasgow	United Kingdom	55.86227	-4.239101	1160000
 Kampala	Uganda	0.318605	32.581378	1420000
+Aden	Yemen	12.779723	45.00949	1000000
 Paramaribo	Suriname	5.83503	-55.167031	254169
-Niamey	Niger	13.518652	2.11471	915000
+Seville	Spain	37.405015	-5.980007	1212045
+Zinder	Niger	13.799996	8.983317	230358
+Port Sudan	Sudan	19.615791	37.216426	489725
 Dushanbe	Tajikistan	38.560035	68.773879	1086244
-Asunción	Paraguay	-25.294457	-57.643451	1870000
-Managua	Nicaragua	12.154962	-86.270438	920000
+Cusco	Peru	-13.525028	-71.972155	361182
+Tacna	Peru	-18.000001	-70.250012	280098
+Trujillo	Peru	-8.120035	-79.019968	765171
+Ica	Peru	-14.067993	-75.725492	279420
+Asunción	Paraguay	-25.290671	-57.625834	1870000
+Managua	Nicaragua	12.154962	-86.270437	920000
 Freetown	Sierra Leone	8.471957	-13.236162	827000
-Islamabad	Pakistan	33.701942	73.164689	780000
+Agadez	Niger	16.995873	7.98281	117770
+Nyala	Sudan	12.059973	24.889995	392373
+Wau	South Sudan	7.699981	27.98996	127384
+Dongola	Sudan	19.166594	30.483297	26404
+Kassala	Sudan	15.459972	36.390016	401477
+Tromsø	Norway	69.635076	18.992025	52436
+Trondheim	Norway	63.416657	10.416666	147139
+Bergen	Norway	60.391002	5.324522	213585
+Islamabad	Pakistan	33.689368	73.08063	780000
+Multan	Pakistan	30.201923	71.453062	1522000
+Hyderabad	Pakistan	25.381933	68.373043	1459000
+Peshawar	Pakistan	34.006962	71.533057	1303000
 Kathmandu	Nepal	27.718638	85.314696	895000
+Nacala	Mozambique	-14.518611	40.715024	224795
 Bloemfontein	South Africa	-29.119994	26.229913	463064
 Pretoria	South Africa	-25.704975	28.227483	1338000
 Port Moresby	Papua New Guinea	-9.464708	147.192504	283733
 Honiara	Solomon Islands	-9.437994	159.949766	76328
 Panama City	Panama	8.969963	-79.534983	1281000
+Fez	Morocco	34.056545	-5.002323	1002000
 Rabat	Morocco	34.025307	-6.836408	1705000
+Marrakesh	Morocco	31.631939	-8.001933	872000
 Chișinău	Moldova	47.005024	28.857711	688134
+Beira	Mozambique	-19.820045	34.870006	530604
+Port Elizabeth	South Africa	-33.968088	25.598083	1021000
 Maputo	Mozambique	-25.953332	32.587217	1446000
+Tomsk	Russia	56.494987	84.975009	535479
+Anadyr	Russia	64.73699	177.474996	10332
+Murmansk	Russia	68.969988	33.100036	319263
+Archangel	Russia	64.574959	40.545008	356051
+Nizhny Novgorod	Russia	56.334953	43.998148	1278000
+Volgograd	Russia	48.711956	44.498015	984000
+Ufa	Russia	54.791921	56.038085	1018000
+Yekaterinburg	Russia	56.851976	60.598014	1313000
+Samara	Russia	53.196953	50.149349	1137000
+Kazan	Russia	55.751888	49.124399	1115000
+Surgut	Russia	61.259942	73.425017	400000
+Barnaul	Russia	53.354998	83.745007	599579
+Novosibirsk	Russia	55.031906	82.958096	1389000
 Mogadishu	Somalia	2.068627	45.364732	1100000
-Muscat	Oman	23.613325	58.593312	734697
+Muscat	Oman	23.585179	58.378311	734697
 Colombo	Sri Lanka	6.931966	79.857751	217000
+Cebu	Philippines	10.321922	123.898129	815000
+Iloilo	Philippines	10.705043	122.545016	387681
+Davao	Philippines	7.111963	125.62805	1402000
+Bratsk	Russia	56.156997	101.615027	246348
+Irkutsk	Russia	52.284604	104.283869	586695
+Krasnoyarsk	Russia	56.015929	92.864055	925000
+Dikson	Russia	73.506972	80.545099	1113
+Chita	Russia	52.055025	113.465002	308500
+Vladivostok	Russia	43.130015	131.910026	587022
+Nizhneyansk	Russia	71.433326	136.066619	400
+Yakutsk	Russia	62.034959	129.735016	235600
+Tiksi	Russia	71.626886	128.834967	5700
+Magadan	Russia	59.57498	150.810009	95282
+Tijuana	Mexico	32.501963	-117.081942	1553000
+Chihuahua	Mexico	28.646927	-106.086928	793000
+Mazatlán	Mexico	23.221101	-106.420001	368204
+Tampico	Mexico	22.30002	-97.870006	859419
+Acapulco	Mexico	16.849991	-99.915979	715584
+Veracruz	Mexico	19.177342	-96.159981	578963
+Tuxtla Gutiérrez	Mexico	16.749997	-93.15001	481128
+Cancún	Mexico	21.16996	-86.830008	542043
+Mérida	Mexico	20.968585	-89.618579	965000
+Enugu	Nigeria	6.450031	7.499997	688862
+Sokoto	Nigeria	13.060016	5.240031	732178
+Perm	Russia	58.001906	56.248047	997000
+Erdenet	Mongolia	49.053297	104.118337	79647
 Ulaanbaatar	Mongolia	47.918619	106.91467	885000
+Mbeya	Tanzania	-8.890014	33.430042	291649
 Windhoek	Namibia	-22.570006	17.083546	268132
-Abuja	Nigeria	9.085279	7.531382	1576000
+Grootfontein	Namibia	-19.566623	18.116558	24099
+Zanzibar	Tanzania	-6.16	39.200026	403658
+Valencia	Spain	39.486963	-0.401958	808000
+Palana	Russia	59.084002	159.950019	3671
+Petropavlovsk-Kamchatsky	Russia	53.061992	158.62302	187282
+Abuja	Nigeria	9.05462	7.489505	1576000
+Padang	Indonesia	-0.958061	100.358068	855000
 Bissau	Guinea Bissau	11.865024	-15.598361	403339
+Palermo	Italy	38.126969	13.348081	863000
 Amman	Jordan	31.951971	35.931354	1060000
 Vilnius	Lithuania	54.683366	25.316635	542366
 Riga	Latvia	56.950024	24.099965	742572
 Bishkek	Kyrgyzstan	42.875025	74.583258	837000
+Jiayuguan	China	39.82001	98.299984	148279
+Xining	China	36.621944	101.768059	1048000
+Guilin	China	25.281939	110.278082	987000
+Huainan	China	32.63193	116.978035	1451000
+Shantou	China	23.371952	116.66808	1601000
+Tarakan	Indonesia	3.300017	117.633016	193069
+Mombasa	Kenya	-4.03808	39.687972	882000
 Maseru	Lesotho	-29.316674	27.483273	361324
 Antananarivo	Madagascar	-18.914691	47.514678	1697000
+Semarang	Indonesia	-6.964672	110.418074	1396000
+Palembang	Indonesia	-2.978093	104.748084	1749000
+Bandjarmasin	Indonesia	-3.329992	114.580076	603576
+Makassar	Indonesia	-5.138013	119.430082	1262000
+Lyon	France	45.771954	4.828085	1423000
 Quito	Ecuador	-0.213042	-78.501997	1701000
-San José	Costa Rica	9.936958	-84.085997	1284000
-San Salvador	El Salvador	13.711948	-89.204987	1433000
+San José	Costa Rica	9.930371	-84.078814	1284000
+San Salvador	El Salvador	13.70328	-89.215576	1433000
 Kingston	Jamaica	17.977077	-76.767434	937700
-Ndjamena	Chad	12.115042	15.047202	989000
+Cartagena	Colombia	10.401684	-75.516339	887000
+Mitú	Colombia	1.198311	-70.173608	5917
+Bumba	Congo (Kinshasa)	2.189981	22.459962	160539
+N'Djamena	Chad	12.115042	15.047202	989000
+Abéché	Chad	13.839994	20.829984	158317
 Malabo	Equatorial Guinea	3.750015	8.783278	155963
+Luxor	Egypt	25.700019	32.650038	609248
 Asmara	Eritrea	15.333339	38.933324	620802
 Zagreb	Croatia	45.800007	15.999995	722526
 Tallinn	Estonia	59.433877	24.728041	394024
+Lhasa	China	29.645024	91.10001	219599
+Hami	China	42.826984	93.515005	580000
+Hotan	China	37.099711	79.926945	408894
+Kashgar	China	39.476336	75.969926	506640
+Yinchuan	China	38.46992	106.271092	991000
+Pingxiang	China	27.621951	113.848097	961000
+Nagasaki	Japan	32.764988	129.885033	435455
+Qiqihar	China	47.346923	123.988046	1641000
+Kikwit	Congo (Kinshasa)	-5.030043	18.850002	637736
+Matadi	Congo (Kinshasa)	-5.81661	13.450021	245862
+Kolwezi	Congo (Kinshasa)	-10.716724	25.47244	418000
+Lubumbashi	Congo (Kinshasa)	-11.678079	27.478072	1352000
 Lilongwe	Malawi	-13.983295	33.783302	646750
-Guatemala	Guatemala	14.623081	-90.528911	1024000
+Guatemala City	Guatemala	14.623081	-90.528911	1024000
+Cayenne	France	4.932992	-52.330021	61550
 Libreville	Gabon	0.385389	9.457965	578156
+Vishakhapatnam	India	17.682903	83.219848	1529000
 Suva	Fiji	-18.133016	178.441707	175399
-Valparaíso	Chile	-33.045819	-71.622959	854000
+Port-Gentil	Gabon	-0.720022	8.780022	116836
+Timbuktu	Mali	16.766585	-3.016596	68872
+Punta Arenas	Chile	-53.164986	-70.939996	117430
+Iquique	Chile	-20.249993	-70.129968	227499
+Antofagasta	Chile	-23.649992	-70.400003	309832
+Valparaíso	Chile	-33.047739	-71.617026	854000
+Valdivia	Chile	-39.821651	-73.233111	159599
+Concepción	Chile	-36.830014	-73.050022	889725
+Puerto Montt	Chile	-41.469989	-72.929978	174629
+Nuuk	Greenland	64.198281	-51.732659	14798
 Nouakchott	Mauritania	18.086427	-15.97534	742144
-Bamako	Mali	12.651961	-8.001985	1494000
+Bamako	Mali	12.65196	-8.001985	1494000
+Atar	Mauritania	20.51664	-13.049989	44265
+Djenné	Mali	13.89999	-4.549991	32944
+Sabha	Libya	27.033271	14.43332	100249
+Banghazi	Libya	32.118679	20.064777	1180000
+Thessaloniki	Greece	40.698052	22.883055	828000
 Beirut	Lebanon	33.873921	35.507762	1846000
 Tbilisi	Georgia	41.726956	44.78885	1100000
-Astana	Kazakhstan	51.181125	71.427774	345604
+Gondar	Ethiopia	12.610043	37.460028	156230
+Nur-Sultan	Kazakhstan	51.181125	71.427774	345604
+Qaraghandy	Kazakhstan	49.884977	73.11501	451800
+Almaty	Kazakhstan	43.326936	76.91309	1209000
+Isfahan	Iran	32.701951	51.698092	1628000
+Shiraz	Iran	29.631906	52.568065	1240000
+Amritsar	India	31.641938	74.868047	1212000
+Varanasi	India	25.331936	82.998094	1352000
+Asansol	India	23.685279	86.981387	1328000
+Bhilai	India	21.211262	81.372213	1097000
+Bhopal	India	23.251934	77.408047	1727000
+Madurai	India	9.921972	78.118081	1294000
+Coimbatore	India	11.001906	76.948075	1696000
 Vientiane	Laos	17.966693	102.59998	754000
 Brazzaville	Congo (Brazzaville)	-4.25724	15.282744	1355000
 Conakry	Guinea	9.533469	-13.682181	1494000
 Yamoussoukro	Ivory Coast	6.818381	-5.275503	206499
+Cruzeiro do Sul	Brazil	-7.629988	-72.669968	56862
+Leticia	Colombia	-4.201207	-69.955261	59575
+Manaus	Brazil	-3.098086	-60.001963	1753000
+Caxias	Brazil	-4.833001	-43.350026	134640
+Santarém	Brazil	-2.433251	-54.699979	230428
+Marabá	Brazil	-5.349972	-49.115979	166182
+Vilhena	Brazil	-12.716602	-60.1166	63231
+Ji-Paraná	Brazil	-10.833307	-61.967003	65016
+Campo Grande	Brazil	-20.448086	-54.618571	778000
+Florianópolis	Brazil	-27.578039	-48.521966	1023000
+Feira de Santana	Brazil	-12.250016	-38.970009	481911
+Winnipeg	Canada	49.882987	-97.165992	632063
+Churchill	Canada	58.765985	-94.165994	1000
+Regina	Canada	50.450033	-104.61701	176183
+Saskatoon	Canada	52.170031	-106.669985	198958
+Calgary	Canada	51.084938	-114.081944	1110000
+Prince Rupert	Canada	54.31667	-130.329988	14708
+Victoria	Canada	48.433283	-123.350001	289625
+Arctic Bay	Canada	73.033306	-85.166621	604
+Resolute	Canada	74.683334	-94.900006	250
+Naujaat	Canada	66.529467	-86.282935	1000
+Yellowknife	Canada	62.442014	-114.396981	19234
+Fort Good Hope	Canada	66.266613	-128.633322	597
+Whitehorse	Canada	60.716719	-135.049984	23276
+Boa Vista	Brazil	2.816093	-60.665998	235150
+Macapá	Brazil	0.033007	-51.050021	499166
 Ottawa	Canada	45.418643	-75.701961	1145000
+Fort Severn	Canada	55.983339	-87.649984	125
+Thunder Bay	Canada	48.44615	-89.274975	99334
+Québec	Canada	46.839969	-71.24561	624177
+Halifax	Canada	44.650025	-63.600004	359111
+St. John's	Canada	47.584988	-52.681007	131469
+Nain	Canada	56.547351	-61.686045	1151
+Charlottetown	Canada	46.249282	-63.131325	42402
+N'Délé	Central African Republic	8.409137	20.653044	11764
 Belgrade	Serbia	44.820591	20.466045	1099000
+Obo	Central African Republic	5.399992	26.500026	12887
 Bandar Seri Begawan	Brunei	4.883331	114.933284	296500
+Puerto Deseado	Argentina	-47.75002	-65.899968	3305
+Río Gallegos	Argentina	-51.633297	-69.216587	85700
+Comodoro Rivadavia	Argentina	-45.870031	-67.499999	140850
+Mendoza	Argentina	-32.881384	-68.818557	893000
 Sucre	Bolivia	-19.040971	-65.259516	224838
-Belmopan	Belize	17.252034	-88.767073	15220
+Riberalta	Bolivia	-10.983013	-66.100007	74014
+Bahía Blanca	Argentina	-38.740027	-62.265021	281536
+Mar del Plata	Argentina	-38.00002	-57.579984	555897
+Córdoba	Argentina	-31.398012	-64.18424	1452000
+Posadas	Argentina	-27.357832	-55.885107	357119
+Belmopan	Belize	17.252033	-88.767073	15220
 Bangui	Central African Republic	4.366644	18.558288	831925
-Yaounde	Cameroon	3.868647	11.514705	1611000
+Maroua	Cameroon	10.595566	14.324696	319941
+Yaoundé	Cameroon	3.868647	11.514705	1611000
 Tirana	Albania	41.327541	19.818883	895350
 Yerevan	Armenia	40.183097	44.511606	1102000
 Baku	Azerbaijan	40.397218	49.860271	2122300
+Kandahar	Afghanistan	31.61002	65.694946	715542
 Phnom Penh	Cambodia	11.551976	104.914689	1466000
+Menongue	Angola	-14.666612	17.699994	13030
+Huambo	Angola	-12.74804	15.758064	1100000
 La Paz	Bolivia	-16.496028	-68.151931	1590000
-Cotonou	Benin	6.401954	2.518045	762000
+Santa Cruz	Bolivia	-17.751972	-63.227942	2102998
+Oran	Algeria	35.711948	-0.621919	798000
+Cotonou	Benin	6.36298	2.404355	762000
+Tamanrasset	Algeria	22.785003	5.522805	76000
+Ghardaia	Algeria	32.489992	3.669998	125480
 Sofia	Bulgaria	42.685295	23.314708	1185000
 Minsk	Belarus	53.901923	27.564681	1805000
 Thimphu	Bhutan	27.472986	89.639014	98676
-Gaborone	Botswana	-24.646313	25.911948	208411
+Gaborone	Botswana	-24.646314	25.911948	208411
+Darwin	Australia	-12.425354	130.850039	93080
+Alice Springs	Australia	-23.700996	133.880034	27710
 Canberra	Australia	-35.283029	149.129026	327700
+Newcastle	Australia	-32.929508	151.770249	540796
+Adelaide	Australia	-34.933042	138.598059	1145000
+Townsville	Australia	-19.24995	146.769997	138954
+Brisbane	Australia	-27.453085	153.033147	1860000
+Hobart	Australia	-42.850009	147.29503	80870
 Ouagadougou	Burkina Faso	12.372262	-1.52667	1149000
 Sarajevo	Bosnia and Herzegovina	43.850022	18.383002	696731
 Naypyidaw	Myanmar	19.768503	96.116673	930000
-Nukualofa	Tonga	-21.138512	-175.220564	42620
-Hargeysa	Somaliland	9.560022	44.06531	477876
+San Juan	Puerto Rico	18.440023	-66.129979	2478905
+Stanley	Falkland Islands	-51.700011	-57.849968	2213
+Hamilton	Bermuda	32.29419	-64.783937	52320
+Nuku'alofa	Tonga	-21.138512	-175.220564	42620
+Hargeisa	Somaliland	9.560022	44.06531	477876
 Victoria	Seychelles	-4.616632	55.44999	33576
-São Tomé	Sao Tome and Principe	0.333402	6.733325	88219
-Apia	Samoa	-13.841545	-171.738642	61916
+São Tomé	Sao Tome and Principe	0.337466	6.72965	88219
+Apia	Samoa	-13.835715	-171.768599	61916
 Valletta	Malta	35.899732	14.514711	368250
-Malé	Maldives	4.166708	73.499947	112927
+Malé	Maldives	4.172037	73.508901	112927
 Jerusalem	Israel	31.778408	35.206626	1029300
 Praia	Cape Verde	14.916698	-23.516689	113364
 Nassau	The Bahamas	25.08339	-77.350044	227940
-Nicosia	Cyprus	35.166676	33.366635	224300
-Wellington	New Zealand	-41.299988	174.783266	393400
+Nicosia	Cyprus	35.166677	33.366635	224300
+Kaohsiung	Taiwan	22.633307	120.266602	2769072
+Wellington	New Zealand	-41.292068	174.777201	393400
+Christchurch	New Zealand	-43.535022	172.630023	363200
+Shenzhen	China	22.548097	114.061154	7581000
+Zibo	China	36.821365	117.99646	3061000
+Minneapolis	United States of America	44.981925	-93.253732	2616000
+Honolulu	United States of America	21.303429	-157.858301	786000
+Seattle	United States of America	47.600423	-122.315322	3074000
+Phoenix	United States of America	33.448322	-112.067365	3551000
+San Diego	United States of America	32.718914	-117.150881	2916000
+St. Louis	United States of America	38.636964	-90.241926	2199000
+New Orleans	United States of America	29.968908	-90.088368	785000
+Dallas	United States of America	32.771958	-96.794687	4798000
+Maracaibo	Venezuela	10.731923	-71.661924	2072000
+Boston	United States of America	42.331906	-71.07196	4467000
+Tampa	United States of America	27.948934	-82.460567	2314000
+Philadelphia	United States of America	39.945942	-75.179841	5492000
+Detroit	United States of America	42.333558	-83.051334	4101000
+Anchorage	United States of America	61.214004	-149.887446	260283
 Hanoi	Vietnam	21.035273	105.848068	4378000
+Ho Chi Minh City	Vietnam	10.762125	106.702985	5314000
 Ankara	Turkey	39.929184	32.862446	3716000
 Budapest	Hungary	47.501952	19.081375	1679000
 Sanaa	Yemen	15.356679	44.204648	2008000
+Barcelona	Spain	41.385245	2.181424	4920000
 Bucharest	Romania	44.435318	26.098001	1942000
+Aleppo	Syria	36.231917	37.168074	2738000
 Damascus	Syria	33.50198	36.29805	2466000
+Zürich	Switzerland	47.381934	8.548064	1108000
 Lisbon	Portugal	38.724669	-9.146812	2812000
 Khartoum	Sudan	15.590024	32.532233	4754000
+Jeddah	Saudi Arabia	21.518835	39.217252	3012000
+Makkah	Saudi Arabia	21.431967	39.818094	1385000
 Oslo	Norway	59.918636	10.748033	835000
-Warsaw	Poland	52.251946	20.998054	1707000
+Lahore	Pakistan	31.561917	74.348079	6577000
+Karachi	Pakistan	24.871938	66.988063	12130000
+Durban	South Africa	-29.860662	31.010944	2729000
+St.  Petersburg	Russia	59.94096	30.314074	4553000
+Guadalajara	Mexico	20.671962	-103.33198	4198000
+Puebla	Mexico	19.032594	-98.203737	2195000
+Kano	Nigeria	12.001923	8.518092	3140000
+Warsaw	Poland	52.230872	21.005347	1707000
 Pyongyang	North Korea	39.021385	125.752745	3300000
 Dar es Salaam	Tanzania	-6.798067	39.266396	2930000
-Dublin	Ireland	53.335007	-6.250852	1059000
+Medan	Indonesia	3.58192	98.648094	2115000
+Dublin	Ireland	53.346731	-6.25698	1059000
 Monrovia	Liberia	6.314582	-10.79966	1041000
-Kuala Lumpur	Malaysia	3.168612	101.698037	1448000
+Naples	Italy	40.841971	14.243066	2250000
+Milan	Italy	45.471921	9.203063	2945000
+Kuala Lumpur	Malaysia	3.139797	101.688699	1448000
+Lanzhou	China	36.057974	103.790054	2561000
+Nanning	China	22.821934	108.318099	2167000
+Guiyang	China	26.581989	106.718093	3662000
+Chongqing	China	29.566923	106.593036	6461000
+Fuzhou	China	26.081942	119.2981	2606000
+Guangzhou	China	23.124723	113.261785	8829000
+Dongguan	China	23.021537	113.750474	4528000
+Bandung	Indonesia	-6.948083	107.568067	2394000
+Surabaya	Indonesia	-7.24729	112.748887	2845000
+Guayaquil	Ecuador	-2.218088	-79.921988	2514000
+Medellín	Colombia	6.276949	-75.576956	3297000
+Cali	Colombia	3.401905	-76.501912	2254000
 Havana	Cuba	23.133905	-82.366128	2174000
-Prague	Czech Republic	50.085283	14.464034	1162000
-Kuwait	Kuwait	29.371663	47.976355	2063000
-Santo Domingo	Dominican Republic	18.472019	-69.902031	2154000
+Alexandria	Egypt	31.201965	29.94805	4165000
+Frankfurt	Germany	50.099977	8.675015	2895000
+Hamburg	Germany	53.551971	9.998053	1757000
+Munich	Germany	48.131888	11.573048	1275000
+Prague	Czechia	50.086967	14.422939	1162000
+Kuwait City	Kuwait	29.371664	47.976355	2063000
+Xian	China	34.276971	108.89305	4009000
+Taiyuan	China	37.876958	112.543112	2913000
+Wuhan	China	30.581977	114.268071	7243000
+Changsha	China	28.201916	112.968047	2604000
+Kunming	China	25.042859	102.69744	2931000
+Zhengzhou	China	34.756942	113.663147	2636000
+Shenyeng	China	41.806925	123.448028	4787000
+Jinan	China	36.676928	116.993073	2798000
+Tianjin	China	39.082772	117.196607	7180000
+Nanchang	China	28.681938	115.87805	2350000
+Nanjing	China	32.051965	118.778029	3679000
+Hangzhou	China	30.25192	120.168073	3007000
+Hiroshima	Japan	34.389781	132.440967	2045000
+Changchun	China	43.866954	125.338042	3183000
+Baotou	China	40.654153	109.820074	2036000
+Harbin	China	45.75193	126.648039	3621000
+Sapporo	Japan	43.076925	141.338099	2544000
+Santo Domingo	Dominican Republic	18.470745	-69.929742	2154000
 Accra	Ghana	5.55198	-0.218662	2121000
+Delhi	India	28.671939	77.228058	15926000
+Hyderabad	India	17.401929	78.478008	6376000
+Pune	India	18.516394	73.851892	4672000
+Nagpur	India	21.171906	79.088048	2454000
 Tripoli	Libya	32.8925	13.180012	2189000
-Tel Aviv-Yafo	Israel	32.081937	34.768066	3112000
-Helsinki	Finland	60.177509	24.93218	1115000
+Tel Aviv	Israel	32.081937	34.768066	3112000
+Helsinki	Finland	60.163804	24.932457	1115000
+Mashhad	Iran	36.271966	59.568051	2469000
+Jaipur	India	26.923079	75.808042	2917000
+Kanpur	India	26.461945	80.31805	3162000
+Patna	India	25.626905	85.128093	2158000
+Chennai	India	13.091934	80.278053	7163000
+Ahmedabad	India	23.031999	72.578058	5375000
+Surat	India	21.20193	72.838094	3842000
 København	Denmark	55.68051	12.56154	1085000
-Abidjan	Ivory Coast	5.321943	-4.041994	3802000
+Abidjan	Ivory Coast	5.323126	-4.020207	3802000
+Belém	Brazil	-1.448057	-48.481969	2167000
 Brasília	Brazil	-15.781394	-47.917998	3716996
+Porto Alegre	Brazil	-30.048069	-51.201958	3917000
+Curitiba	Brazil	-25.418067	-49.321944	3084000
+Fortaleza	Brazil	-3.748072	-38.581927	3602319
+Salvador	Brazil	-12.968026	-38.481933	3484000
+Edmonton	Canada	53.551971	-113.501928	1058000
+Montréal	Canada	45.501945	-73.585243	3678000
+Goiânia	Brazil	-16.718081	-49.301971	2022000
+Recife	Brazil	-8.060532	-34.908766	3651000
 Brussels	Belgium	50.835263	4.331371	1743000
 Dhaka	Bangladesh	23.725006	90.406634	12797394
 Luanda	Angola	-8.83634	13.232481	5172900
 Algiers	Algeria	36.765011	3.048607	3354000
-Rangoon	Myanmar	16.7853	96.164732	4088000
-San Francisco	United States of America	37.769196	-122.417169	3450000
+Chattogram	Bangladesh	22.331938	91.798022	4529000
+Perth	Australia	-31.953069	115.838053	1532000
+Yangon	Myanmar	16.7853	96.164732	4088000
+San Francisco	United States of America	37.784263	-122.3996	3450000
 Denver	United States of America	39.741134	-104.985962	2313000
-Houston	United States of America	29.82192	-95.341925	4459000
+Houston	United States of America	29.741273	-95.348436	4459000
 Miami	United States of America	25.789557	-80.226052	5585000
-Atlanta	United States of America	33.83196	-84.401895	4506000
-Chicago	United States of America	41.831937	-87.752001	8990000
+Atlanta	United States of America	33.739457	-84.367642	4506000
+Chicago	United States of America	41.847961	-87.635237	8990000
 Caracas	Venezuela	10.502944	-66.918983	2985000
-Kiev	Ukraine	50.435313	30.514682	2709000
-Dubai	United Arab Emirates	25.231942	55.278028	1379000
-Tashkent	Uzbekistan	41.313648	69.292987	2184000
-Madrid	Spain	40.401972	-3.685298	5567000
+Kyiv	Ukraine	50.435313	30.514682	2709000
+Dubai	United Arab Emirates	25.214912	55.286946	1379000
+Tashkent	Uzbekistan	41.303828	69.268823	2184000
+Madrid	Spain	40.401972	-3.685297	5567000
 Geneva	Switzerland	46.210008	6.140028	1240000
-Stockholm	Sweden	59.352706	18.095389	1264000
+Stockholm	Sweden	59.324127	18.0663	1264000
 Bangkok	Thailand	13.751945	100.514699	6704000
 Lima	Peru	-12.046067	-77.052008	8012000
 Dakar	Senegal	14.717778	-17.475076	2604000
 Johannesburg	South Africa	-26.168099	28.028064	3435000
-Amsterdam	Netherlands	52.351915	4.914694	1031000
+Amsterdam	Netherlands	52.351914	4.914694	1031000
 Casablanca	Morocco	33.601922	-7.618313	3181000
 Seoul	South Korea	37.568295	126.997785	9796000
 Manila	Philippines	14.606105	120.980271	11100000
 Monterrey	Mexico	25.671941	-100.331931	3712000
-Berlin	Germany	52.523765	13.399603	3406000
-Ürümqi	China	43.806958	87.57306	2151000
+Berlin	Germany	52.523764	13.399603	3406000
+Ürümqi	China	43.806958	87.57306	3575000
 Chengdu	China	30.671946	104.068074	4123000
-Ōsaka	Japan	34.751981	135.458199	11294000
+Ōsaka	Japan	34.691095	135.503754	11294000
 Kinshasa	Congo (Kinshasa)	-4.327778	15.313026	7843000
 New Delhi	India	28.600023	77.19998	317797
-Bangalore	India	12.971941	77.558064	6787000
+Bengaluru	India	12.971941	77.558064	6787000
 Athens	Greece	37.985272	23.731375	3242000
 Baghdad	Iraq	33.340594	44.391923	5054000
 Addis Ababa	Ethiopia	9.035256	38.698059	3100000
 Tehran	Iran	35.673889	51.422398	7873000
 Vancouver	Canada	49.275362	-123.12359	2313328
-Toronto	Canada	43.701926	-79.421967	5213000
-Buenos Aires	Argentina	-34.600556	-58.399477	12795000
+Toronto	Canada	43.664645	-79.389459	5213000
+Buenos Aires	Argentina	-34.610715	-58.432513	12795000
 Kabul	Afghanistan	34.518636	69.181314	3277000
 Vienna	Austria	48.201961	16.364693	2400000
-Melbourne	Australia	-37.818085	144.97307	4170000
+Melbourne	Australia	-37.818086	144.97307	4170000
 Taipei	Taiwan	25.035833	121.568333	6900273
 Auckland	New Zealand	-36.848055	174.763027	1377200
-Los Angeles	United States of America	33.991924	-118.181926	12500000
-Washington, D.C.	United States of America	38.901495	-77.011364	4338000
-New York	United States of America	40.751925	-73.981963	19040000
+Los Angeles	United States of America	34.049219	-118.231986	12500000
+Washington,  D.C.	United States of America	38.901495	-77.011364	4338000
+New York	United States of America	40.721562	-73.995718	19040000
 London	United Kingdom	51.501941	-0.118668	8567000
-Istanbul	Turkey	41.106942	29.008056	10061000
-Riyadh	Saudi Arabia	24.642779	46.770796	4465000
+Istanbul	Turkey	41.017602	28.974277	10061000
+Riyadh	Saudi Arabia	24.634497	46.720487	4465000
 Cape Town	South Africa	-33.918065	18.433042	3215000
 Moscow	Russia	55.75411	37.613577	10452000
 Mexico City	Mexico	19.444388	-99.132934	19028000
 Lagos	Nigeria	6.445208	3.389585	9466000
-Rome	Italy	41.897901	12.481313	3339000
-Beijing	China	39.930838	116.38634	11106000
+Rome	Italy	41.897902	12.481313	3339000
+Beijing	China	39.90172	116.394201	11106000
 Nairobi	Kenya	-1.281401	36.814711	3010000
 Jakarta	Indonesia	-6.172472	106.827492	9125000
 Bogota	Colombia	4.598369	-74.08529	7772000
 Cairo	Egypt	30.051906	31.248022	11893000
 Shanghai	China	31.218398	121.434559	14987000
 Tokyo	Japan	35.686963	139.749462	35676000
-Mumbai	India	19.018936	72.855043	18978000
-Paris	France	48.868639	2.331389	9904000
-Santiago	Chile	-33.448068	-70.668987	5720000
-Kolkata	India	22.496915	88.32273	14787000
-Rio de Janeiro	Brazil	-22.923077	-43.226967	11748000
+Mumbai	India	19.068408	72.875839	18978000
+Paris	France	48.858092	2.352992	9904000
+Santiago	Chile	-33.440205	-70.650504	5720000
+Kolkata	India	22.569579	88.369126	14787000
+Rio de Janeiro	Brazil	-22.907308	-43.212117	11748000
 São Paulo	Brazil	-23.556734	-46.626966	18845000
-Sydney	Australia	-33.918065	151.183234	4630000
+Sydney	Australia	-33.871373	151.212548	4630000
 Singapore	Singapore	1.294979	103.853875	5183700
-Hong Kong	Hong Kong S.A.R.	22.306927	114.183063	7206000
+Hong Kong	Hong Kong S.A.R.	22.306927	114.183064	7206000
