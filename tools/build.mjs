@@ -48,4 +48,4 @@ for (const f of readdirSync(join(srcDir, 'assets'))) {
 const sizeKB = (f) => Math.round(statSync(f).size / 1024);
 console.log(`[build] 完成 ✅`);
 console.log(`  dist/index.html: ${sizeKB(join(distDir, 'index.html'))} KB（源码模板 ${before} 字节 → 内联后 ${html.length} 字节）`);
-console.log(`  dist/assets/: ${sizeKB(join(distDir, 'assets', 'earth.jpg'))}KB earth + ${sizeKB(join(distDir, 'assets', 'earth_bump.jpg'))}KB bump + ${sizeKB(join(distDir, 'assets', 'starfield.png'))}KB starfield`);
+console.log(`  dist/assets/: ${readdirSync(assetsOut).map((f) => `${sizeKB(join(assetsOut, f))}KB ${f}`).join(' + ')}`);

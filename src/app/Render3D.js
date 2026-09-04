@@ -39,6 +39,11 @@ APP.Render3D = (function () {
   let cameraDriver = null;
   let hoveredPoint = null;
   let idleTimer = 0;
+  let containerEl = null;    // (A2) init 容器引用：恢复后重设视口
+  let glLost = false;        // (A2) WebGL 上下文丢失中 → 渲染循环暂停
+  let glWatchdog = null;     // (A2) 8s 恢复窗口定时器句柄
+  let glDegraded = false;    // (A2) 已判永久降级 2D（与 restored 事件互斥）
+  const GL_WATCHDOG_MS = 8000; // (A2) 丢失后等待浏览器恢复的宽限期
 
   const cam = { theta: 0.9, phi: 1.1, radius: CAM_DEFAULT_R };
   const target = { theta: 0.9, phi: 1.1, radius: CAM_DEFAULT_R };
@@ -54,6 +59,9 @@ APP.Render3D = (function () {
     onHover: null,         // (point|null) 悬浮点位
     onNodes: null,         // (count) 节点数
     onReady: null,         // 主纹理加载完成（隐藏 loader）
+    onGlLost: null,        // (A2) 上下文丢失（瞬态）：主控显示“恢复中”横幅 + 中断动画
+    onGlRestored: null,    // (A2) 上下文恢复：主控隐藏横幅（three 内部已重建 GL 缓存）
+    onGlLostFinal: null,   // (A2) 8s 内未恢复：主控永久降级 2D
   };
 
   // ---------- 初始化 ----------
@@ -64,6 +72,12 @@ APP.Render3D = (function () {
       renderer.setSize(container.clientWidth, container.clientHeight);
       renderer.outputEncoding = THREE.sRGBEncoding;
       container.appendChild(renderer.domElement);
+
+      // (A2) WebGL 上下文丢失/恢复：three r148 内部已 preventDefault 并在恢复时重建 GL 缓存
+      // （下次 render 惰性重传纹理/几何/程序），此处只负责“冻结渲染 + 8s 恢复窗口 + 超时降级 2D”。
+      containerEl = container;
+      renderer.domElement.addEventListener('webglcontextlost', onGlContextLost, false);
+      renderer.domElement.addEventListener('webglcontextrestored', onGlContextRestored, false);
 
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.01, 100);
@@ -561,6 +575,7 @@ APP.Render3D = (function () {
   // ---------- 动画帧 ----------
   function animate() {
     requestAnimationFrame(animate);
+    if (glLost) return;    // (A2) 上下文丢失：暂停一切渲染，等恢复或降级（rAF 保持运转以便恢复后自动续跑）
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = clock.elapsedTime;
     updateCamera(dt);
@@ -580,6 +595,38 @@ APP.Render3D = (function () {
     renderer.render(scene, camera);
   }
 
+  // ---------- (A2) WebGL 上下文丢失/恢复 ----------
+  /**
+   * 上下文丢失：冻结渲染并开启 8s 恢复窗口。
+   * 出口互斥设计：
+   *  - restored 先到 → 清 watchdog、解冻 → 3D 自动续跑（three 内部 Mt() 已重建缓存）；
+   *  - watchdog 先到 → glDegraded=true 判永久降级 → 此后迟到的 restored 一律忽略，
+   *    避免“已切 2D 又被恢复事件拽回 3D”。
+   *  - glLost 期间再次收到 lost（重复事件）→ 直接忽略，保持原 watchdog 不变。
+   */
+  function onGlContextLost(e) {
+    if (glDegraded || glLost) return;
+    if (e && e.preventDefault) e.preventDefault();   // 幂等：three 内部已 preventDefault
+    glLost = true;
+    if (state.onGlLost) state.onGlLost();
+    if (glWatchdog) clearTimeout(glWatchdog);
+    glWatchdog = setTimeout(() => {
+      glWatchdog = null;
+      if (!glLost) return;               // 窗口内已恢复（防御分支）
+      glDegraded = true;                 // 互斥：此后 restored 一律忽略
+      if (state.onGlLostFinal) state.onGlLostFinal();
+    }, GL_WATCHDOG_MS);
+  }
+
+  function onGlContextRestored() {
+    if (glDegraded) return;              // 互斥：watchdog 已判永久降级，忽略迟到恢复
+    if (!glLost) return;                 // 无丢失记录：忽略杂散事件
+    if (glWatchdog) { clearTimeout(glWatchdog); glWatchdog = null; }
+    glLost = false;
+    if (containerEl) resize(containerEl); // 重设视口，使下一帧即按最新尺寸渲染
+    if (state.onGlRestored) state.onGlRestored();
+  }
+
   // ---------- 对外 API ----------
   function detectWebGL() {
     try {
@@ -592,6 +639,7 @@ APP.Render3D = (function () {
   function resize(container) {
     const w = container.clientWidth, h = container.clientHeight;
     if (!w || !h) return;
+    if (glLost) return;            // (A2) 上下文丢失期间不动 GL（恢复事件里会补一次 resize）
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);

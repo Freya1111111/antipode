@@ -56,7 +56,7 @@ class BufferGeometry {
   getAttribute(name) { return this.attributes[name]; }
 }
 class Object3D {
-  constructor() { this.children = []; this.visible = true; this.position = new Vector3(); this.up = new Vector3(0, 1, 0); this.quaternion = { setFromUnitVectors() {} }; this.userData = {}; }
+  constructor() { this.children = []; this.visible = true; this.position = new Vector3(); this.up = new Vector3(0, 1, 0); this.userData = {}; this.quaternion = { _to: null, setFromUnitVectors(from, to) { this._from = from; this._to = to; } }; }
   add(o) { this.children.push(o); return this; }
   lookAt() {}
 }
@@ -160,6 +160,24 @@ assert(camera.position.length() >= 1.5, '中断时相机已弹出到球外安全
 
 // 5) 重入：中断后可立即再次播放
 assert(APP.AnimModule.play(A, B) === true, '中断后可立即重开动画');
+APP.AnimModule.abort();
+
+// 6) 隧道朝向随地点更新（回归：buildTunnel 只建一次，tube.quaternion 曾被首播 A 烘死，
+//    第二次换地点播放时隧道壁留在旧弦上，与相机/粒子走的新弦不一致 → 视觉穿帮）
+const A2 = { lat: -33.86, lon: 151.21 }; // 悉尼（与北京弦方向差异显著）
+const B2 = APP.GeoModule.antipode(A2.lat, A2.lon);
+APP.AnimModule.play(A2, B2);
+// 场景子节点：[0]=dust、[1]=tunnelGroup；tunnelGroup 子节点：[0]=隧道圆柱
+const tunnelGroup = scene.children.find((c) => c.children.length > 5 && c.children[0].quaternion);
+assert(!!tunnelGroup, '找到隧道组（几何已复用，未重建）');
+const qTo = tunnelGroup.children[0].quaternion._to;
+assert(!!qTo, '隧道圆柱的朝向已被写入（orientTunnel 生效）');
+const vA2 = APP.GeoModule.latLonToVec3(A2.lat, A2.lon);
+assert(qTo && Math.abs(qTo.x - vA2.x) < 1e-9 && Math.abs(qTo.y - vA2.y) < 1e-9 && Math.abs(qTo.z - vA2.z) < 1e-9,
+  '第二次换地点播放后隧道朝向已对齐新弦（悉尼）而非首播弦（北京）');
+const vA1 = APP.GeoModule.latLonToVec3(A.lat, A.lon);
+assert(!(Math.abs(qTo.x - vA1.x) < 1e-6 && Math.abs(qTo.y - vA1.y) < 1e-6),
+  '确认朝向不再是首播的北京弦（两弦可区分）');
 APP.AnimModule.abort();
 
 console.log('\n冒烟测试全部通过 ✅');

@@ -39,6 +39,7 @@ APP.AnimModule = (function () {
 
   // 隧道视觉（惰性构建一次，复用）
   let tunnelGroup = null;
+  let tunnelTube = null;   // 隧道圆柱（朝向随每次 play 的 A 重新对齐，见 orientTunnel）
   let tubeMat = null;
   let particles = null, pGeo = null;
   let pS = null, pAngle = null, pRad = null; // 粒子参数（弦参数 s / 角度 / 半径）
@@ -67,6 +68,7 @@ APP.AnimModule = (function () {
     U = new THREE.Vector3().crossVectors(D, W).normalize(); // 隧道段基准 up
 
     buildTunnel();
+    orientTunnel();
     startPos = ctx.camera.position.clone();
     t = 0; shake = 0; entered = false; exited = false; dustT = -1;
     state = 'RUNNING';
@@ -237,6 +239,16 @@ APP.AnimModule = (function () {
   }
 
   // ---------- 隧道视觉（惰性构建） ----------
+  /**
+   * 隧道朝向对齐：buildTunnel() 只在首播执行（几何/材质/粒子缓冲复用），
+   * 但圆柱的局部 +Y 轴 → 弦方向的 quaternion 必须随每次 play 的 A 重新计算，
+   * 否则第二次换地点播放时隧道壁仍停在首播的旧弦上（相机与粒子走新弦 → 视觉穿帮）。
+   */
+  function orientTunnel() {
+    if (!tunnelTube) return;
+    tunnelTube.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), A);
+  }
+
   function buildTunnel() {
     if (tunnelGroup) return;
     tunnelGroup = new THREE.Group();
@@ -270,6 +282,7 @@ APP.AnimModule = (function () {
       side: THREE.BackSide,
     });
     const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 2.0, 40, 24, true), tubeMat);
+    tunnelTube = tube;
     tube.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), A);
     tunnelGroup.add(tube);
 
