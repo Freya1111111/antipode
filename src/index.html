@@ -132,6 +132,34 @@
     .badge.tier-sea-sea { border-color: rgba(110, 150, 255, 0.35); background: rgba(110, 150, 255, 0.08); }
     .badge.tier-sea-sea .b-title { color: #a9c4ff; }
 
+    /* (B2) 分享卡片浮层 */
+    #card-modal {
+      display: none;
+      position: fixed; inset: 0; z-index: 70;
+      background: rgba(2, 4, 9, 0.78);
+      align-items: center; justify-content: center;
+    }
+    #card-modal.show { display: flex; }
+    .card-modal-inner {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      max-width: 92vw; max-height: 94vh;
+    }
+    #card-img {
+      max-width: 100%; max-height: 76vh;
+      border-radius: 12px;
+      border: 1px solid var(--panel-border);
+    }
+    .card-modal-btns { display: flex; gap: 10px; }
+    .card-modal-btns .btn { flex: none; padding: 10px 22px; }
+    #card-save-msg {
+      display: none;
+      font-size: 12px; color: var(--cyan);
+      background: rgba(79, 210, 255, 0.10);
+      border: 1px solid rgba(79, 210, 255, 0.35);
+      border-radius: 8px; padding: 6px 12px;
+    }
+    #card-save-msg.show { display: block; }
+
     #stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .stat { background: rgba(255,255,255,0.04); border-radius: 10px; padding: 8px 10px; border: 1px solid var(--hairline); }
     .stat-k { display: block; font-size: 10px; color: var(--text-dim); letter-spacing: 1px; }
@@ -538,8 +566,21 @@
 
     <button id="anim-btn" class="btn" style="width:100%">🚀 穿越地心 · 播放穿心动画</button>
     <button id="share-btn" class="btn">🔗 复制分享链接</button>
+    <button id="card-btn" class="btn">🖼 生成分享卡片</button>
     <div id="share-msg"></div>
   </aside>
+
+  <!-- (B2) 分享卡片浮层 -->
+  <div id="card-modal">
+    <div class="card-modal-inner">
+      <img id="card-img" alt="对跖点分享卡片">
+      <div id="card-save-msg"></div>
+      <div class="card-modal-btns">
+        <button id="card-save" class="btn">⬇ 保存图片</button>
+        <button id="card-close" class="btn">关闭</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 移动端：抽屉遮罩 + 右缘把手 -->
   <div id="panel-scrim"></div>
@@ -612,6 +653,7 @@
   <script src="app/Render2D.js"></script>
   <script src="app/AnimModule.js"></script>
   <script src="app/UIModule.js"></script>
+  <script src="app/ShareCardModule.js"></script>
   <script src="main.js"></script>
 </body>
 </html>

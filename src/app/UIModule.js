@@ -89,6 +89,15 @@ APP.UIModule = (function () {
         prompt('复制这个链接（分享对跖点）', url);
       }
     });
+
+    // (B2) 生成分享卡片
+    $('card-btn').addEventListener('click', () => {
+      if (!APP.ShareCardModule) return;
+      const a = window.__currentPos || { lat: 39.9042, lon: 116.4074 };
+      const b = G().antipode(a.lat, a.lon);
+      const model = APP.ShareCardModule.buildCardModel(a, b, { fromName: window.__lastPlace || '我这里' });
+      APP.ShareCardModule.openPreview(APP.ShareCardModule.renderCard(model));
+    });
   }
 
   function flashShare(msg) {
