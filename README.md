@@ -4,7 +4,7 @@
 
 一个作品级的 3D 对跖点可视化工具：写实地球（NASA Blue Marble 卫星贴图）、大气辉光、星空背景，点选任意地点即可查看对跖点坐标、海陆、最近城市、穿心距离与冷知识。
 
-在线体验：https://gitee.com/freya-tong/antipode （Gitee Pages）
+在线体验：https://freya-tong.gitee.io/antipode/ （Gitee Pages）
 
 ## ✨ 功能
 
