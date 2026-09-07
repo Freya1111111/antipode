@@ -267,4 +267,16 @@ test('searchCities：英文搜索不受影响', () => {
   assert.ok(r.length >= 1 && r[0].name === 'Tokyo');
 });
 
+// ---------- 补充城市（家乡城市/数据源遗漏） ----------
+test('searchCities：补充城市宜春/万载（中文 + 拼音）', () => {
+  assert.ok(D.searchCities('宜春').some((c) => c.name === '宜春'));
+  assert.ok(D.searchCities('万载').some((c) => c.name === '万载'));
+  assert.ok(D.searchCities('yichun').some((c) => c.name === '宜春'));
+  assert.ok(D.searchCities('wanzai').some((c) => c.name === '万载'));
+});
+test('searchCities：江西抚州与福建福州不混淆', () => {
+  assert.ok(D.searchCities('抚州').every((c) => c.name !== '福州'));
+  assert.ok(D.searchCities('福州').every((c) => c.name !== '抚州'));
+});
+
 console.log('[unit] 全部测试通过 ✅');
