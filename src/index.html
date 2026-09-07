@@ -349,6 +349,22 @@
       background: radial-gradient(ellipse at center, transparent 38%, rgba(46, 10, 0, 0.78) 100%);
     }
     #anim-vignette.show { opacity: 1; }
+    /* (A2) 地心里程碑大字 */
+    #anim-milestone {
+      display: none;
+      position: fixed; top: 38%; left: 50%;
+      transform: translate(-50%, -50%) scale(0.92);
+      text-align: center; z-index: 45; pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    #anim-milestone .m-title {
+      font-size: clamp(28px, 6vw, 44px); font-weight: 700;
+      letter-spacing: 8px; color: var(--gold);
+      text-shadow: 0 0 24px rgba(255, 176, 84, 0.55);
+    }
+    #anim-milestone .m-sub { margin-top: 8px; font-size: 13px; letter-spacing: 4px; color: var(--text-dim); }
+    #anim-milestone.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
     #anim-hud {
       display: none;
       position: fixed;
@@ -543,6 +559,7 @@
 
   <!-- 穿心动画 HUD（k3） -->
   <div id="anim-vignette"></div>
+  <div id="anim-milestone"><div class="m-title">地心 · CORE</div><div class="m-sub">深度 6371 km · 铁镍核心</div></div>
   <div id="anim-flash"></div>
   <div id="anim-hud">
     <div class="anim-info">

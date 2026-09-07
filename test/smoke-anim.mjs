@@ -56,7 +56,7 @@ class BufferGeometry {
   getAttribute(name) { return this.attributes[name]; }
 }
 class Object3D {
-  constructor() { this.children = []; this.visible = true; this.position = new Vector3(); this.up = new Vector3(0, 1, 0); this.userData = {}; this.quaternion = { _to: null, setFromUnitVectors(from, to) { this._from = from; this._to = to; } }; }
+  constructor() { this.children = []; this.visible = true; this.position = new Vector3(); this.up = new Vector3(0, 1, 0); this.userData = {}; this.scale = { set() {}, setScalar() {}, multiplyScalar() {} }; this.quaternion = { _to: null, setFromUnitVectors(from, to) { this._from = from; this._to = to; } }; }
   add(o) { this.children.push(o); return this; }
   lookAt() {}
 }
@@ -66,13 +66,18 @@ class Points extends Object3D { constructor(g, m) { super(); this.geometry = g; 
 const THREE = {
   Vector3, BufferGeometry, BufferAttribute, Mesh, Points,
   Group: class extends Object3D {},
-  SphereGeometry: class {}, CylinderGeometry: class {},
+  SphereGeometry: class {}, CylinderGeometry: class {}, RingGeometry: class {},
   MeshBasicMaterial: class { constructor(p) { Object.assign(this, p); } },
   ShaderMaterial: class { constructor(p) { Object.assign(this, p); this.uniforms = p.uniforms; } },
   PointsMaterial: class { constructor(p) { Object.assign(this, p); } },
+  LineBasicMaterial: class { constructor(p) { Object.assign(this, p); } },
+  SpriteMaterial: class { constructor(p) { Object.assign(this, p); } },
+  Sprite: class extends Object3D { constructor(m) { super(); this.material = m || {}; } },
+  LineSegments: class extends Object3D { constructor(g, m) { super(); this.geometry = g; this.material = m || {}; this.frustumCulled = true; } },
+  CanvasTexture: class { constructor(c) { this.canvas = c; } },
   PointLight: class extends Object3D { constructor(c, i, d) { super(); this.intensity = i; this.distance = d; } },
   FogExp2: class { constructor(c, d) { this.color = c; this.density = d; } },
-  BackSide: 2, AdditiveBlending: 2,
+  BackSide: 2, AdditiveBlending: 2, DoubleSide: 3,
 };
 
 // ---------- 最小 DOM 桩 ----------
@@ -82,9 +87,19 @@ const mkEl = () => ({
   addEventListener() {},
 });
 const elements = new Map();
+// canvas 2d 桩：仅实现 makeCrackTexture 用到的方法（手册 A3.2-5：裂纹画法只用易打桩 API）
+const ctx2d = {
+  fillStyle: '', strokeStyle: '', lineWidth: 1, globalAlpha: 1,
+  clearRect() {}, fillRect() {}, beginPath() {}, closePath() {},
+  moveTo() {}, lineTo() {}, arc() {}, stroke() {}, fill() {},
+};
 const documentStub = {
   getElementById(id) { if (!elements.has(id)) elements.set(id, mkEl()); return elements.get(id); },
   addEventListener() {},
+  createElement(tag) {
+    if (tag === 'canvas') return { width: 0, height: 0, getContext: () => ctx2d };
+    return mkEl();
+  },
 };
 
 // ---------- 加载被测模块（浏览器脚本 → eval 到带桩的全局） ----------
@@ -97,12 +112,13 @@ globalThis.requestAnimationFrame = () => {};
 const load = (p) => eval(readFileSync(join(root, p), 'utf8'));
 load('src/app/GeoModule.js');
 
-// Render3D 桩：捕获相机驱动，提供假相机
+// Render3D 桩：捕获相机驱动，提供假相机（earthGroup 持久引用：A3 断言裂纹/冲击波挂载点）
 let driver = null;
 const camera = { position: new Vector3(1.8, 1.2, 1.5), up: new Vector3(0, 1, 0), lookAt() {} };
 const scene = new THREE.Group();
+const earthGroup = new THREE.Group();
 APP.Render3D = {
-  getCtx: () => ({ scene, camera, earthGroup: new THREE.Group(), earthMesh: {}, atmosphere: {}, EARTH_R: 1 }),
+  getCtx: () => ({ scene, camera, earthGroup, earthMesh: {}, atmosphere: {}, EARTH_R: 1 }),
   setCameraDriver: (fn) => { driver = fn; },
   setEarthVisible() {}, setFog() {}, setAutoRotate() {},
   syncOrbitFromCamera() {},
@@ -129,6 +145,11 @@ const dot = camera.position.clone().normalize().dot(new Vector3(-0.62, 0.64, -0.
   (() => { const v = APP.GeoModule.latLonToVec3(B.lat, B.lon); return new Vector3(v.x, v.y, v.z); })()
 ));
 assert(dot > 0.999, '结束相机朝向对跖点方向');
+
+// 1b) (A2) 地心里程碑：全程播放必然过心 → milestoneDone 置位、timeDip 恢复 1
+const dbg = APP.AnimModule.__debug();
+assert(dbg.milestoneDone === true, '全程播放触发了地心里程碑');
+assert(dbg.timeDip === 1, `过心减速结束后 timeDip 已恢复 1（当前 ${dbg.timeDip}）`);
 
 // 2) 暂停 / 继续 / 调速
 APP.AnimModule.play(A, B);
@@ -179,5 +200,21 @@ const vA1 = APP.GeoModule.latLonToVec3(A.lat, A.lon);
 assert(!(Math.abs(qTo.x - vA1.x) < 1e-6 && Math.abs(qTo.y - vA1.y) < 1e-6),
   '确认朝向不再是首播的北京弦（两弦可区分）');
 APP.AnimModule.abort();
+
+// 7) (A3) 破土强化：隧道段速度线存在；破土后裂纹/冲击波激活，restore 后隐藏复位
+APP.AnimModule.play(A, B);
+for (let i = 0; i < Math.round(5.5 * 60); i++) driver(dt);   // 隧道段中前部（速度线已激活）
+const tunnelNow = scene.children.find((c) => c.children.length > 5 && c.children[0].quaternion);
+assert(!!tunnelNow && tunnelNow.children.some((c) => c.geometry && c.geometry.attributes && c.geometry.attributes.position && c.geometry.attributes.position.array.length === 96 * 2 * 3),
+  '隧道组内存在 96 条速度线的 LineSegments（C2）');
+for (let i = 0; i < Math.round(6.3 * 60); i++) driver(dt);   // 推进越过破土点（exit t≈10.41 + 裂纹保质期 1.2s 内）
+const crackObj = earthGroup.children[0], ringObj = earthGroup.children[1];   // buildTunnel 添加顺序：[0]=裂纹 Sprite [1]=冲击波环
+assert(crackObj && crackObj.visible === true && !!crackObj.material.map,
+  '破土后裂纹贴片已激活（earthGroup 内 Sprite 可见）');
+assert(ringObj && ringObj.visible === true && ringObj.material.opacity > 0,
+  '破土后冲击波环已激活且透明度大于 0');
+APP.AnimModule.abort();
+assert(crackObj.visible === false && ringObj.visible === false,
+  'restore 后裂纹/冲击波已隐藏复位');
 
 console.log('\n冒烟测试全部通过 ✅');
