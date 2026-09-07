@@ -116,8 +116,27 @@
     renderer.state.onPick = (lat, lon) => setCurrent(lat, lon, null, { orient: false });
   }
 
+  // ---------- 移动端：信息抽屉（右缘把手开合，桌面端元素隐藏不受影响） ----------
+  const panelEl = document.getElementById('panel');
+  const handleEl = document.getElementById('panel-handle');
+  const scrimEl = document.getElementById('panel-scrim');
+  const isMobile = () => window.matchMedia('(max-width: 760px)').matches;
+  function setDrawer(open) {
+    panelEl.classList.toggle('open', open);
+    if (scrimEl) scrimEl.classList.toggle('show', open);
+    if (handleEl) handleEl.classList.toggle('open', open);
+  }
+  function closeDrawerOnMobile() { if (isMobile()) setDrawer(false); }
+  if (handleEl && scrimEl) {
+    handleEl.addEventListener('click', () => setDrawer(!panelEl.classList.contains('open')));
+    scrimEl.addEventListener('click', () => setDrawer(false));
+  }
+
   APP.UIModule.bind(renderer ? renderer.state : null, {
-    onLocate: (lat, lon, label) => setCurrent(lat, lon, label, { orient: true }),
+    onLocate: (lat, lon, label) => {
+      closeDrawerOnMobile();   // 手机端：定位指令发出即收起抽屉，让视野回到地球
+      setCurrent(lat, lon, label, { orient: true });
+    },
   });
 
   // ---------- 初始位置：URL > localStorage > 北京 ----------
@@ -151,6 +170,7 @@
   if (renderer === APP.Render3D && APP.AnimModule) {
     APP.AnimModule.bindControls();
     animBtn.addEventListener('click', () => {
+      closeDrawerOnMobile();   // 手机端：播放穿心动画前收起抽屉，动画全屏呈现
       const p = window.__currentPos || start;
       APP.AnimModule.play(p, APP.GeoModule.antipode(p.lat, p.lon));
     });
