@@ -205,6 +205,18 @@
     APP.Render3D.setLabelsVisible(labelsState);
     document.getElementById('btn-label').classList.toggle('on', labelsState);
   });
+  // (A1) Bloom 辉光开关：初始状态与实际管线同步；不可用时按钮置灰
+  const bloomBtn = document.getElementById('btn-bloom');
+  if (bloomBtn) {
+    if (typeof APP.Render3D.isBloomOn !== 'function') {
+      bloomBtn.disabled = true;
+    } else {
+      bloomBtn.classList.toggle('on', APP.Render3D.isBloomOn());
+      bloomBtn.addEventListener('click', () => {
+        bloomBtn.classList.toggle('on', APP.Render3D.setBloom(!APP.Render3D.isBloomOn()));
+      });
+    }
+  }
   document.getElementById('btn-reset').addEventListener('click', () => {
     if (!APP.Render3D) return;
     const p = window.__currentPos || start;

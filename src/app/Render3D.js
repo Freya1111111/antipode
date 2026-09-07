@@ -45,6 +45,13 @@ APP.Render3D = (function () {
   let glDegraded = false;    // (A2) 已判永久降级 2D（与 restored 事件互斥）
   const GL_WATCHDOG_MS = 8000; // (A2) 丢失后等待浏览器恢复的宽限期
 
+  // (A1) Bloom 后期（王炸包 §4 A1）
+  let composer = null, bloomPass = null;
+  let bloomOn = true;        // 会话内生效值；初始值受 localStorage 记忆影响
+  let fpsEMA = 60;           // 帧率滑动平均（EMA）
+  let degradeTimer = 0;      // 低帧率持续计时（秒）
+  let degradeStage = 0;      // 0 无降级 / 1 降档（一次）/ 2 已关闭（单向，会话内不回升）
+
   const cam = { theta: 0.9, phi: 1.1, radius: CAM_DEFAULT_R };
   const target = { theta: 0.9, phi: 1.1, radius: CAM_DEFAULT_R };
   const autoRotate = { on: true, speed: 0.05 };
@@ -95,6 +102,7 @@ APP.Render3D = (function () {
       bindEvents(container);
       window.addEventListener('resize', () => resize(container));
 
+      buildComposer();   // (A1) Bloom 后期：失败自动回退直渲，不阻塞主链路
       animate();
       return { renderer, scene, camera };
     } catch (err) {
@@ -269,6 +277,71 @@ APP.Render3D = (function () {
     );
     scene.add(atmosphere);
   }
+
+  // ---------- (A1) Bloom 后期管线（王炸包 §4 A1；依赖 vendor/three-post.js） ----------
+  function buildComposer() {
+    try {
+      // localStorage 记忆（默认开；手动关过则本次会话初始为关）
+      try {
+        const saved = localStorage.getItem('antipode:bloom');
+        if (saved === '0') bloomOn = false;
+      } catch (e) { /* file:// 下可能禁用，静默 */ }
+      if (typeof THREE.EffectComposer !== 'function' || typeof THREE.UnrealBloomPass !== 'function') {
+        console.warn('[antipode] three-post 后期通道不可用，Bloom 已禁用（回退直渲）');
+        bloomOn = false;
+        return;
+      }
+      composer = new THREE.EffectComposer(renderer);
+      composer.addPass(new THREE.RenderPass(scene, camera));
+      bloomPass = new THREE.UnrealBloomPass(
+        new THREE.Vector2(containerEl.clientWidth, containerEl.clientHeight),
+        0.9,  // strength
+        0.55, // radius
+        0.82  // threshold：只让高亮部分发光（夜光/流光/地心光）
+      );
+      composer.addPass(bloomPass);
+    } catch (e) {
+      console.warn('[antipode] Bloom 初始化失败，回退直渲：', e);
+      composer = null; bloomPass = null; bloomOn = false;
+    }
+  }
+
+  /** (A1) 帧率自适应降级（单向）：EMA <45fps 持续 2s 降档一次；<32fps 持续 2s 关闭。 */
+  function degradeCheck(dt) {
+    if (!composer || !bloomOn || degradeStage >= 2) return;
+    fpsEMA += (1 / Math.max(dt, 1e-4) - fpsEMA) * 0.05;
+    degradeTimer += dt;
+    if (degradeTimer < 2) return;
+    degradeTimer = 0;
+    if (fpsEMA < 32) {
+      degradeStage = 2;
+      bloomOn = false;   // 自动降级不写 localStorage：下个会话仍从默认值开始
+      console.log('[antipode] 帧率过低，Bloom 已自动关闭（本会话内）');
+    } else if (fpsEMA < 45 && degradeStage === 0) {
+      degradeStage = 1;
+      if (bloomPass) bloomPass.strength *= 0.7;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      if (containerEl) composer.setSize(containerEl.clientWidth, containerEl.clientHeight);
+      console.log('[antipode] 帧率偏低，Bloom 降档');
+    }
+  }
+
+  /** (A1) 手动开关（dock）。persist=false 用于自动降级，不写 localStorage。 */
+  function setBloom(v, opts) {
+    bloomOn = !!v;
+    const o = opts || {};
+    if (o.persist !== false) {
+      try { localStorage.setItem('antipode:bloom', bloomOn ? '1' : '0'); } catch (e) { /* 静默 */ }
+    }
+    // 从关到开时恢复降档前的基本参数，避免“开了但很弱”的困惑
+    if (bloomOn && bloomPass && degradeStage === 1) {
+      bloomPass.strength *= 1 / 0.7;
+      degradeStage = 0;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    }
+    return bloomOn;
+  }
+  function isBloomOn() { return !!(composer && bloomOn); }
 
   // ---------- 点位系统：Me / 对跖点 / 城市节点 ----------
   function makeGlowTexture() {
@@ -592,7 +665,10 @@ APP.Render3D = (function () {
       u.glow.scale.set(s, s, 1);
       u.glow.material.opacity = hl > 1 ? 1.0 : 0.85;
     }
-    renderer.render(scene, camera);
+    // (A1) 渲染出口：Bloom 管线或直渲
+    degradeCheck(dt);
+    if (composer && bloomOn) composer.render();
+    else renderer.render(scene, camera);
   }
 
   // ---------- (A2) WebGL 上下文丢失/恢复 ----------
@@ -643,6 +719,7 @@ APP.Render3D = (function () {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
+    if (composer) composer.setSize(w, h);   // (A1) 后期缓冲跟随视口
   }
 
   function setLocation(lat, lon, opts) {
@@ -722,6 +799,7 @@ APP.Render3D = (function () {
     init, setLocation, pickAt: handleClick, resize, setAutoRotate, detectWebGL, state,
     setNight, setArcsVisible, setLabelsVisible,
     getCtx, setCameraDriver, setEarthVisible, setFog, syncOrbitFromCamera,
+    setBloom, isBloomOn,   // (A1)
   };
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
