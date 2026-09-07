@@ -14,6 +14,7 @@ function loadModule(rel) {
 loadModule('src/app/GeoModule.js');
 loadModule('src/app/DataModule.js');
 loadModule('src/app/LocationModule.js');
+loadModule('src/app/ShareCardModule.js');   // (B2) buildCardModel 纯函数测试
 
 // ---- 数据加载（data.js 定义 window.APP_DATA） ----
 new Function(readFileSync(new URL('../src/data/data.js', import.meta.url), 'utf8'))();
@@ -233,6 +234,19 @@ test('badgeFor：双海对跖（赤道太平洋 → 赤道印度洋）', () => {
 test('badgeFor：实算比例写入文案', () => {
   const b = D.badgeFor({ lat: 40.4, lon: -3.7 }, G.antipode(40.4, -3.7));
   assert.match(b.sub, /18\.8/);
+});
+
+// ---------- (B2) 分享卡片模型 ----------
+test('buildCardModel：北京完整模型（对跖实测为阿根廷陆地 → 陆陆徽章）', () => {
+  const a = { lat: 39.9042, lon: 116.4074 };
+  const b = G.antipode(a.lat, a.lon);
+  const m = APP.ShareCardModule.buildCardModel(a, b, { fromName: '北京' });
+  assert.equal(m.badge.tier, 'land-land');
+  assert.match(m.chord, /12,742/);
+  assert.match(m.from.dms, /°/);
+  assert.equal(m.from.name, '北京');
+  assert.ok(m.from.land === '陆地' && m.to.land === '陆地');
+  assert.ok(m.surface.length > 0 && m.date.length > 0);
 });
 
 console.log('[unit] 全部测试通过 ✅');

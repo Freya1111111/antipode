@@ -293,6 +293,9 @@
   if (renderer && renderer.state) renderer.state.onReady = hideLoader;
   setTimeout(hideLoader, 4000);
 
+  // ---------- (B2) 分享卡片浮层按钮 ----------
+  if (APP.ShareCardModule && APP.ShareCardModule.bind) APP.ShareCardModule.bind();
+
   // ---------- 分享链接 ----------
   APP.UIModule.onShare = () => {
     const p = window.__currentPos || start;
