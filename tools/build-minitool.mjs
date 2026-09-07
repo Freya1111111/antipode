@@ -200,7 +200,9 @@ function cutRange(content, label, startAnchor, endAnchor, replacement = '') {
     '  </style>',
     `      /* ===== 小工具覆盖层（build-minitool 注入） ===== */
     @media (max-width: 760px) {
-      #topbar { top: calc(env(safe-area-inset-top, 0px) + 12px); }
+      /* 容器状态栏是覆盖绘制，env() 在模拟器里为 0 → 先固定预留 48px，支持安全区的真机再自动叠加 */
+      #topbar { top: 56px; }
+      #topbar { top: calc(env(safe-area-inset-top, 0px) + 48px); }
       #panel { right: auto; left: 0; border-radius: 0 14px 14px 0; transform: translateX(-105%); }
       #panel.open { transform: translateX(0); }
       #panel-handle { right: auto; left: 0; border-radius: 0 12px 12px 0; }
