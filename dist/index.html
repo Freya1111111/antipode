@@ -2783,7 +2783,8 @@ APP.LocationModule = (function () {
   const CACHE_MAX = 100;
 
   // ---------- 缓存（内存 LRU + localStorage 持久化） ----------
-  const CACHE_KEY = 'antipode:geocode';
+  // v2：中文别名表上线后旧缓存全是英文名/缺熔断语义，升版本让旧缓存整体失效（2026-09-07）
+  const CACHE_KEY = 'antipode:geocode:v2';
   let memCache = new Map(); // key -> {t, v}
   let lastReq = 0;
 
