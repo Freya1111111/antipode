@@ -148,6 +148,13 @@ APP.UIModule = (function () {
 
   function update(a, b) {
     window.__currentPos = a; // 供分享链接使用
+    // (B1) 陆陆对跖徽章（三档判定，纯函数在 DataModule）
+    const badge = D().badgeFor(a, b);
+    const badgeEl = $('badge');
+    if (badgeEl) {
+      badgeEl.innerHTML = `<div class="badge tier-${badge.tier}"><div class="b-title">${badge.emoji} ${badge.title}</div><div class="b-sub">${badge.sub}</div></div>`;
+      badgeEl.classList.add('show');
+    }
     $('from').innerHTML = coordBlock('起点 · 我这里', a, '#ff4455', window.__lastPlace);
     $('to').innerHTML = coordBlock('对跖点 · 地球对面', b, '#33ccff');
 

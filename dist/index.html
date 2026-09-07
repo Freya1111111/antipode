@@ -116,6 +116,22 @@
     .coord-dms { font-family: "Consolas", "Menlo", monospace; font-size: 12px; color: var(--text-dim); }
     .coord-near { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
 
+    /* (B1) 陆陆对跖徽章：三档配色 */
+    #badge { display: none; }
+    #badge.show { display: block; }
+    .badge {
+      border-radius: 10px; padding: 9px 12px; margin-bottom: 8px;
+      border: 1px solid var(--hairline); background: rgba(255, 255, 255, 0.04);
+    }
+    .badge .b-title { font-weight: 600; font-size: 13px; }
+    .badge .b-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    .badge.tier-land-land { border-color: rgba(255, 176, 84, 0.45); background: rgba(255, 176, 84, 0.12); }
+    .badge.tier-land-land .b-title { color: var(--gold); }
+    .badge.tier-mixed { border-color: rgba(79, 210, 255, 0.4); background: rgba(79, 210, 255, 0.10); }
+    .badge.tier-mixed .b-title { color: var(--cyan); }
+    .badge.tier-sea-sea { border-color: rgba(110, 150, 255, 0.35); background: rgba(110, 150, 255, 0.08); }
+    .badge.tier-sea-sea .b-title { color: #a9c4ff; }
+
     #stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .stat { background: rgba(255,255,255,0.04); border-radius: 10px; padding: 8px 10px; border: 1px solid var(--hairline); }
     .stat-k { display: block; font-size: 10px; color: var(--text-dim); letter-spacing: 1px; }
@@ -505,6 +521,7 @@
 
     <div class="section">
       <div class="section-title">位置</div>
+      <div id="badge"></div>
       <div id="from"></div>
       <div id="to"></div>
     </div>
@@ -2570,7 +2587,21 @@ APP.DataModule = (function () {
       .map((c) => ({ name: c.n, country: c.c, lat: c.la, lon: c.lo, pop: c.p }));
   }
 
-  return { init, landAt, nearestCity, searchCities, topCities, RES, COLS, ROWS };
+  // (B1) 陆陆对跖徽章：文案中的比例为 tools/compute-landland.mjs 对 0.25° 位图的实算值（18.82%），
+  // 措辞口径 = "陆地面积中其对面也是陆地的比例"（手册 D5），勿改回估算值。
+  const LANDLAND_PCT = '18.8';
+  function badgeFor(a, b) {
+    const la = landAt(a.lat, a.lon), lb = landAt(b.lat, b.lon);
+    if (la === 'land' && lb === 'land') {
+      return { tier: 'land-land', emoji: '🏆', title: '陆陆对跖 · 天选之点', sub: `全球陆地中仅约 ${LANDLAND_PCT}% 有此配置` };
+    }
+    if (la === 'land' || lb === 'land') {
+      return { tier: 'mixed', emoji: '🥈', title: '半陆半海', sub: '一半安家，一半游泳' };
+    }
+    return { tier: 'sea-sea', emoji: '🌊', title: '双海对跖', sub: '纯潜水局，挖到头也是海' };
+  }
+
+  return { init, landAt, nearestCity, searchCities, topCities, badgeFor, RES, COLS, ROWS };
 })();
 
 </script>
@@ -4659,6 +4690,13 @@ APP.UIModule = (function () {
 
   function update(a, b) {
     window.__currentPos = a; // 供分享链接使用
+    // (B1) 陆陆对跖徽章（三档判定，纯函数在 DataModule）
+    const badge = D().badgeFor(a, b);
+    const badgeEl = $('badge');
+    if (badgeEl) {
+      badgeEl.innerHTML = `<div class="badge tier-${badge.tier}"><div class="b-title">${badge.emoji} ${badge.title}</div><div class="b-sub">${badge.sub}</div></div>`;
+      badgeEl.classList.add('show');
+    }
     $('from').innerHTML = coordBlock('起点 · 我这里', a, '#ff4455', window.__lastPlace);
     $('to').innerHTML = coordBlock('对跖点 · 地球对面', b, '#33ccff');
 

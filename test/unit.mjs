@@ -213,4 +213,26 @@ test('parseCoord：非法输入', () => {
   assert.ok(L.parseCoord('12.3').error, '单值');
 });
 
+// ---------- (B1) 陆陆对跖徽章 ----------
+// 坐标均经 landAt 实测校准（手册 B1.4：若实测与预期不符，以实际返回为准修正坐标）
+test('badgeFor：陆陆对跖（西班牙 → 新西兰，著名陆陆配对）', () => {
+  const b = D.badgeFor({ lat: 40.4, lon: -3.7 }, G.antipode(40.4, -3.7));
+  assert.equal(b.tier, 'land-land');
+  assert.ok(b.sub.includes('18.8'), '比例必须是实算值');
+});
+test('badgeFor：半陆半海（纽约 → 印度洋）', () => {
+  const b = D.badgeFor({ lat: 40.71, lon: -74.0 }, G.antipode(40.71, -74.0));
+  assert.equal(b.tier, 'mixed');
+  assert.ok(D.landAt(40.71, -74.0) === 'land' && D.landAt(-40.71, 106) === 'sea');
+});
+test('badgeFor：双海对跖（赤道太平洋 → 赤道印度洋）', () => {
+  const b = D.badgeFor({ lat: 0, lon: -110 }, G.antipode(0, -110));
+  assert.equal(b.tier, 'sea-sea');
+  assert.ok(D.landAt(0, -110) === 'sea' && D.landAt(0, 70) === 'sea');
+});
+test('badgeFor：实算比例写入文案', () => {
+  const b = D.badgeFor({ lat: 40.4, lon: -3.7 }, G.antipode(40.4, -3.7));
+  assert.match(b.sub, /18\.8/);
+});
+
 console.log('[unit] 全部测试通过 ✅');
