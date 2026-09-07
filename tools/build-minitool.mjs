@@ -27,7 +27,18 @@ function copyDir(from, to) {
     else copyFileSync(p, join(to, f));
   }
 }
-copyDir(src, out);
+/** 容器仅允许的类型白名单（规范 §2）；不在清单内的一律不打包（如 data/landmask.base64.txt 管线中间产物） */
+const ALLOWED_EXT = new Set(['.html', '.css', '.js', '.json', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.woff', '.woff2']);
+function copyAllowed(from, to) {
+  mkdirSync(to, { recursive: true });
+  for (const f of readdirSync(from)) {
+    const p = join(from, f);
+    const ext = f.slice(f.lastIndexOf('.')).toLowerCase();
+    if (statSync(p).isDirectory()) copyAllowed(p, join(to, f));
+    else if (ALLOWED_EXT.has(ext)) copyFileSync(p, join(to, f));
+  }
+}
+copyAllowed(src, out);
 
 function read(file) { return readFileSync(join(out, file), 'utf8').replace(/\r\n/g, '\n'); }
 function write(file, content) {
@@ -211,6 +222,8 @@ function cutRange(content, label, startAnchor, endAnchor, replacement = '') {
     for (const f of readdirSync(dir)) {
       const p = join(dir, f);
       if (statSync(p).isDirectory()) { scan(p, isVendor || f === 'vendor'); continue; }
+      const ext = f.slice(f.lastIndexOf('.')).toLowerCase();
+      if (!ALLOWED_EXT.has(ext)) offenders.push(`${f}: 不支持的文件类型 ${ext}`);
       if (!/\.(js|html|css|json)$/.test(f)) continue;
       const rel = (f === 'index.html' || isVendor) ? f : join('app', f).split(/[\\/]/).pop();
       const text = readFileSync(p, 'utf8');
