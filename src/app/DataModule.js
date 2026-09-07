@@ -71,5 +71,19 @@ APP.DataModule = (function () {
       .map((c) => ({ name: c.n, country: c.c, lat: c.la, lon: c.lo, pop: c.p }));
   }
 
-  return { init, landAt, nearestCity, searchCities, topCities, RES, COLS, ROWS };
+  // (B1) 陆陆对跖徽章：文案中的比例为 tools/compute-landland.mjs 对 0.25° 位图的实算值（18.82%），
+  // 措辞口径 = "陆地面积中其对面也是陆地的比例"（手册 D5），勿改回估算值。
+  const LANDLAND_PCT = '18.8';
+  function badgeFor(a, b) {
+    const la = landAt(a.lat, a.lon), lb = landAt(b.lat, b.lon);
+    if (la === 'land' && lb === 'land') {
+      return { tier: 'land-land', emoji: '🏆', title: '陆陆对跖 · 天选之点', sub: `全球陆地中仅约 ${LANDLAND_PCT}% 有此配置` };
+    }
+    if (la === 'land' || lb === 'land') {
+      return { tier: 'mixed', emoji: '🥈', title: '半陆半海', sub: '一半安家，一半游泳' };
+    }
+    return { tier: 'sea-sea', emoji: '🌊', title: '双海对跖', sub: '纯潜水局，挖到头也是海' };
+  }
+
+  return { init, landAt, nearestCity, searchCities, topCities, badgeFor, RES, COLS, ROWS };
 })();
