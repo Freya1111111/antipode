@@ -398,13 +398,44 @@
       transition: opacity 0.5s;
     }
 
-    /* ---------- 移动端适配 ---------- */
+    /* ---------- 移动端抽屉：把手 + 遮罩（桌面端不渲染） ---------- */
+    #panel-handle {
+      display: none;
+      right: 0; top: 50%; transform: translateY(-50%);
+      writing-mode: vertical-rl; letter-spacing: 5px;
+      padding: 16px 7px;
+      font-size: 12px; font-weight: 600; color: var(--gold);
+      border-right: none; border-radius: 12px 0 0 12px;
+      cursor: pointer; user-select: none; z-index: 54;
+    }
+    #panel-handle.open { animation: none; }
+    @keyframes handlePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 176, 84, 0.35); }
+      50% { box-shadow: 0 0 0 7px rgba(255, 176, 84, 0); }
+    }
+    #panel-scrim {
+      display: none;
+      position: fixed; inset: 0; z-index: 58;
+      background: rgba(2, 4, 9, 0.55);
+      opacity: 0; transition: opacity 0.25s ease;
+    }
+
+    /* ---------- 移动端适配：信息面板改为右侧抽屉（方案 A） ---------- */
     @media (max-width: 760px) {
       #panel {
-        top: auto; bottom: 74px; left: 8px; right: 8px;
-        width: auto; max-width: none;
-        max-height: 40vh;
+        top: 0; bottom: 0; left: auto; right: 0;
+        width: min(84vw, 340px); max-width: none; max-height: none;
+        border-radius: 14px 0 0 14px;
+        padding-top: max(14px, env(safe-area-inset-top));
+        padding-bottom: max(14px, env(safe-area-inset-bottom));
+        transform: translateX(105%);
+        transition: transform 0.28s cubic-bezier(0.22, 0.9, 0.3, 1);
+        z-index: 60;
+        overscroll-behavior: contain;
       }
+      #panel.open { transform: translateX(0); }
+      #panel-handle { display: block; animation: handlePulse 2.6s ease-in-out infinite; }
+      #panel-scrim.show { display: block; opacity: 1; }
       #legend, #switches, #status { display: none; }
       #anim-hud { bottom: 68px; gap: 8px; padding: 6px 12px; }
       #anim-bar { width: 90px; }
@@ -476,6 +507,10 @@
     <button id="share-btn" class="btn">🔗 复制分享链接</button>
     <div id="share-msg"></div>
   </aside>
+
+  <!-- 移动端：抽屉遮罩 + 右缘把手 -->
+  <div id="panel-scrim"></div>
+  <button id="panel-handle" class="hud" aria-label="打开信息面板">☰ 信息台</button>
 
   <!-- 左下：图例 -->
   <div id="legend" class="hud">
@@ -3447,8 +3482,27 @@ APP.UIModule = (function () {
     renderer.state.onPick = (lat, lon) => setCurrent(lat, lon, null, { orient: false });
   }
 
+  // ---------- 移动端：信息抽屉（右缘把手开合，桌面端元素隐藏不受影响） ----------
+  const panelEl = document.getElementById('panel');
+  const handleEl = document.getElementById('panel-handle');
+  const scrimEl = document.getElementById('panel-scrim');
+  const isMobile = () => window.matchMedia('(max-width: 760px)').matches;
+  function setDrawer(open) {
+    panelEl.classList.toggle('open', open);
+    if (scrimEl) scrimEl.classList.toggle('show', open);
+    if (handleEl) handleEl.classList.toggle('open', open);
+  }
+  function closeDrawerOnMobile() { if (isMobile()) setDrawer(false); }
+  if (handleEl && scrimEl) {
+    handleEl.addEventListener('click', () => setDrawer(!panelEl.classList.contains('open')));
+    scrimEl.addEventListener('click', () => setDrawer(false));
+  }
+
   APP.UIModule.bind(renderer ? renderer.state : null, {
-    onLocate: (lat, lon, label) => setCurrent(lat, lon, label, { orient: true }),
+    onLocate: (lat, lon, label) => {
+      closeDrawerOnMobile();   // 手机端：定位指令发出即收起抽屉，让视野回到地球
+      setCurrent(lat, lon, label, { orient: true });
+    },
   });
 
   // ---------- 初始位置：URL > localStorage > 北京 ----------
@@ -3482,6 +3536,7 @@ APP.UIModule = (function () {
   if (renderer === APP.Render3D && APP.AnimModule) {
     APP.AnimModule.bindControls();
     animBtn.addEventListener('click', () => {
+      closeDrawerOnMobile();   // 手机端：播放穿心动画前收起抽屉，动画全屏呈现
       const p = window.__currentPos || start;
       APP.AnimModule.play(p, APP.GeoModule.antipode(p.lat, p.lon));
     });
