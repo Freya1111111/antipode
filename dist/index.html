@@ -349,6 +349,22 @@
       background: radial-gradient(ellipse at center, transparent 38%, rgba(46, 10, 0, 0.78) 100%);
     }
     #anim-vignette.show { opacity: 1; }
+    /* (A2) 地心里程碑大字 */
+    #anim-milestone {
+      display: none;
+      position: fixed; top: 38%; left: 50%;
+      transform: translate(-50%, -50%) scale(0.92);
+      text-align: center; z-index: 45; pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    #anim-milestone .m-title {
+      font-size: clamp(28px, 6vw, 44px); font-weight: 700;
+      letter-spacing: 8px; color: var(--gold);
+      text-shadow: 0 0 24px rgba(255, 176, 84, 0.55);
+    }
+    #anim-milestone .m-sub { margin-top: 8px; font-size: 13px; letter-spacing: 4px; color: var(--text-dim); }
+    #anim-milestone.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
     #anim-hud {
       display: none;
       position: fixed;
@@ -543,6 +559,7 @@
 
   <!-- 穿心动画 HUD（k3） -->
   <div id="anim-vignette"></div>
+  <div id="anim-milestone"><div class="m-title">地心 · CORE</div><div class="m-sub">深度 6371 km · 铁镍核心</div></div>
   <div id="anim-flash"></div>
   <div id="anim-hud">
     <div class="anim-info">
@@ -3870,6 +3887,16 @@ APP.AnimModule = (function () {
   let entered = false;       // 是否已切入地表
   let exited = false;        // 是否已破出地表
 
+  // (A2) 地心里程碑：过心减速 + 白闪 + 大字；粒子/速度线方向随 camS 逆转
+  let milestoneDone = false, milestoneTimer = -1, timeDip = 1;
+  let camS = 0;              // 相机当前弦参数（0=起点 1=对跖点）
+  // (A3) 破土强化：裂纹贴片 + 冲击波环（惰性创建一次，exitTunnel 触发）
+  let crack = null, crackMat = null, crackT = -1;
+  let shockRing = null, shockMat = null, shockT = -1;
+  // (C2) 隧道速度线：拉长线段贴壁飞掠，方向与粒子流一致（随 camS 逆转）
+  let speedLines = null, slGeo = null, slS = null, slAngle = null, slRad = null, slLen = null;
+  const SL_COUNT = 96;
+
   const P_COUNT = 520;
   const DUST_COUNT = 140;
   const WORLD_UP = { x: 0, y: 1, z: 0 };
@@ -3893,6 +3920,11 @@ APP.AnimModule = (function () {
     orientTunnel();
     startPos = ctx.camera.position.clone();
     t = 0; shake = 0; entered = false; exited = false; dustT = -1;
+    // (A2/A3) 状态复位：里程碑、时间减速、破土强化
+    milestoneDone = false; milestoneTimer = -1; timeDip = 1; camS = 0;
+    crackT = -1; shockT = -1;
+    if (crack) crack.visible = false;
+    if (shockRing) shockRing.visible = false;
     state = 'RUNNING';
 
     APP.Render3D.setAutoRotate(false);
@@ -3939,8 +3971,12 @@ APP.AnimModule = (function () {
   // ---------- 每帧驱动（由 Render3D 相机钩子调用） ----------
   function tick(dt) {
     if (state !== 'PAUSED') {
-      t += dt * speed;
+      t += dt * speed * timeDip;   // (A2) 过心时 timeDip<1 → 感知慢动作
       shake = Math.max(0, shake - dt * 1.6);
+      if (milestoneTimer >= 0) {   // (A2) 减速窗口计时（按动画时间计，pause 时冻结）
+        milestoneTimer -= dt * speed;
+        if (milestoneTimer < 0) { milestoneTimer = -1; timeDip = 1; }
+      }
     }
     if (t >= T_END) { finish(); return; }
     step(dt);
@@ -3972,6 +4008,7 @@ APP.AnimModule = (function () {
       if (!entered) enterTunnel();
       const k = (t - T_ENTER) / (T_SURFACE_OUT - T_ENTER);
       const s = smooth(k); // 0→1，两端缓、中段快
+      camS = s;            // (A2) 粒子/速度线方向判定用
       pos.copy(A).multiplyScalar(1 - 2 * s);
       look.copy(pos).addScaledVector(D, 0.5);
       const roll = s <= 0.5 ? 0 : Math.PI * easeInOut(clamp((s - 0.5) / 0.32, 0, 1));
@@ -3979,21 +4016,35 @@ APP.AnimModule = (function () {
       // 地心附近轻微失重抖动
       const r = pos.length();
       if (r < 0.28) shake = Math.max(shake, 0.12);
+      // (A2) 地心里程碑：首次 r<0.10 → 减速 + 白闪 + 大字
+      if (!milestoneDone && r < 0.10) {
+        milestoneDone = true;
+        timeDip = 0.45;
+        milestoneTimer = 0.6;   // 动画秒（受 speed 缩放）
+        flash(0.85);
+        showMilestone();
+      }
       // 隧道氛围
       tubeMat.uniforms.uTime.value += dt * speed;
       coreLight.intensity = 2.2 + Math.sin(t * 9) * 0.7;
       updateParticles(dt);
+      updateSpeedLines(dt);   // (C2)
       setHud('第二段 · 地心隧道', depthText(r));
       // 抵达对跖点地表 → 破出
-      if (!exited && r >= 0.995) exitTunnel();
+      // ⚠️ bug 修复（P2 测试门捕获）：r = |1-2s| 在弦两端都为 1.0，原条件 `r >= 0.995`
+      //    会在隧道刚开始（s≈0）时立即触发破土，导致隧道视觉全程被关闭。
+      //    破土语义 = 弦远端回到地表：必须同时满足 s > 0.5。
+      if (!exited && s > 0.5 && r >= 0.995) exitTunnel();
     } else if (t < T_EMERGE) {
-      // —— 第三段 · 破土而出：地表 → r≈1.55，尘土飞扬 ——
+      // —— 第三段 · 破土而出：地表 → r≈1.55，尘土飞扬 + 裂纹/冲击波/镜头回弹 ——
       if (!exited) exitTunnel();
       const k = easeOut((t - T_SURFACE_OUT) / (T_EMERGE - T_SURFACE_OUT));
       pos.lerpVectors(B.clone().multiplyScalar(1.012), B.clone().multiplyScalar(1.55), k);
+      pos.multiplyScalar(1 + 0.04 * Math.sin(k * Math.PI) * (1 - k));   // (A3) 镜头回弹：过冲 4% 后回落
       look.lerpVectors(B.clone().multiplyScalar(0.6), B.clone().multiplyScalar(0.9), k);
       up.copy(U).applyAxisAngle(D, Math.PI + Math.PI * Math.min(k * 1.5, 1)); // 完成翻转 360°
       updateDust(dt);
+      updateBreakout(dt);     // (A3)
       setHud('第三段 · 破土而出', '');
     } else {
       // —— 第三段 · 拉远全景：r≈1.55 → 2.7，视线回球心，up 平滑回世界 Y ——
@@ -4038,6 +4089,42 @@ APP.AnimModule = (function () {
     tunnelGroup.visible = false;
     vignette(false);
     burstDust();
+    triggerBreakout();   // (A3)
+  }
+
+  /** (A3) 破土强化触发：把裂纹贴片与冲击波环放到对跖点并激活（对象已在 buildTunnel 惰性创建） */
+  function triggerBreakout() {
+    if (crack && crackMat) {
+      crack.position.set(B.x * 1.005, B.y * 1.005, B.z * 1.005);
+      crack.visible = true;
+      crackMat.opacity = 0.95;
+      crackT = 0;
+    }
+    if (shockRing && shockMat) {
+      shockRing.position.set(B.x * 1.002, B.y * 1.002, B.z * 1.002);
+      // RingGeometry 默认躺在 XY 平面（法线 +Z），转到 B 方向
+      shockRing.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), B);
+      shockRing.scale.setScalar(0.05);
+      shockRing.visible = true;
+      shockMat.opacity = 0.8;
+      shockT = 0;
+    }
+  }
+
+  /** (A3) 每帧驱动：裂纹渐隐（1.2s）+ 冲击波扩散（0.9s） */
+  function updateBreakout(dt) {
+    if (crackT >= 0) {
+      crackT += dt * speed;
+      crackMat.opacity = Math.max(0, 0.95 * (1 - crackT / 1.2));
+      if (crackT > 1.2) { crackT = -1; crack.visible = false; }
+    }
+    if (shockT >= 0) {
+      shockT += dt * speed;
+      const k = Math.min(shockT / 0.9, 1);
+      shockRing.scale.setScalar(0.05 + 0.30 * k);   // 半径扩到 0.35 地球半径
+      shockMat.opacity = 0.8 * (1 - k);
+      if (k >= 1) { shockT = -1; shockRing.visible = false; }
+    }
   }
 
   // ---------- 正常结束 ----------
@@ -4054,10 +4141,26 @@ APP.AnimModule = (function () {
     APP.Render3D.setEarthVisible(true);
     APP.Render3D.setFog(null);
     if (tunnelGroup) tunnelGroup.visible = false;
+    // (A2) 里程碑清理
+    timeDip = 1; milestoneTimer = -1;
+    const ms = $('anim-milestone');
+    if (ms) ms.classList.remove('show');
+    // (A3) 破土强化清理
+    crackT = -1; shockT = -1;
+    if (crack) crack.visible = false;
+    if (shockRing) shockRing.visible = false;
     vignette(false);
     hud(false);
     APP.Render3D.syncOrbitFromCamera();
     state = 'IDLE';
+  }
+
+  /** (A2) 里程碑大字：1.6s 后淡出（pause 时淡出照常，D6 已拍板） */
+  function showMilestone() {
+    const el = $('anim-milestone');
+    if (!el) return;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 1600);
   }
 
   // ---------- 隧道视觉（惰性构建） ----------
@@ -4157,17 +4260,90 @@ APP.AnimModule = (function () {
     dust.frustumCulled = false;
     ctx.scene.add(dust);
 
+    // 5) (A3) 裂纹贴片：canvas 程序化放射状裂纹，Sprite 贴在对跖点
+    crackMat = new THREE.SpriteMaterial({
+      map: makeCrackTexture(), transparent: true, opacity: 0,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    });
+    crack = new THREE.Sprite(crackMat);
+    crack.scale.set(0.34, 0.34, 1);
+    crack.visible = false;
+    ctx.earthGroup.add(crack);   // 挂 earthGroup：贴球面旋转一致
+
+    // 6) (A3) 冲击波环：地表扩散的环面
+    shockMat = new THREE.MeshBasicMaterial({
+      color: 0xffd9a0, side: THREE.DoubleSide, transparent: true, opacity: 0,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    });
+    shockRing = new THREE.Mesh(new THREE.RingGeometry(0.96, 1.0, 64), shockMat);
+    shockRing.visible = false;
+    ctx.earthGroup.add(shockRing);
+
+    // 7) (C2) 速度线：96 条拉长线段贴隧道壁飞掠
+    slGeo = new THREE.BufferGeometry();
+    slGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SL_COUNT * 2 * 3), 3));
+    slGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(SL_COUNT * 2 * 3), 3));
+    slS = new Float32Array(SL_COUNT);
+    slAngle = new Float32Array(SL_COUNT);
+    slRad = new Float32Array(SL_COUNT);
+    slLen = new Float32Array(SL_COUNT);
+    for (let i = 0; i < SL_COUNT; i++) {
+      slS[i] = Math.random();
+      slAngle[i] = Math.random() * Math.PI * 2;
+      slRad[i] = 0.030 + Math.random() * 0.020;   // 贴壁（隧道半径 0.055 内）
+      slLen[i] = 0.06 + Math.random() * 0.06;
+    }
+    speedLines = new THREE.LineSegments(slGeo, new THREE.LineBasicMaterial({
+      vertexColors: true, transparent: true, opacity: 0.75,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    }));
+    speedLines.frustumCulled = false;
+    tunnelGroup.add(speedLines);
+
     ctx.scene.add(tunnelGroup);
   }
 
-  /** 粒子沿弦逆向流动（相机向 B 前进 → 粒子相对向 A 飞掠） */
+  /** (A3) 裂纹纹理：中心向外的 10 条随机折线裂纹（只用易打桩的 2D API） */
+  function makeCrackTexture() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 512;
+    const g = c.getContext('2d');
+    g.strokeStyle = 'rgba(255, 214, 150, 0.95)';
+    g.lineWidth = 5;
+    for (let i = 0; i < 10; i++) {
+      const a0 = (i / 10) * Math.PI * 2 + Math.random() * 0.4;
+      g.beginPath();
+      g.moveTo(256, 256);
+      let a = a0, r = 30;
+      for (let seg = 0; seg < 6; seg++) {
+        a += (Math.random() - 0.5) * 0.5;
+        r += 30 + Math.random() * 30;
+        g.lineTo(256 + Math.cos(a) * r, 256 + Math.sin(a) * r);
+      }
+      g.stroke();
+    }
+    g.lineWidth = 2;
+    g.strokeStyle = 'rgba(255, 240, 210, 0.6)';
+    for (let i = 0; i < 14; i++) {
+      const a0 = Math.random() * Math.PI * 2;
+      g.beginPath();
+      g.moveTo(256 + Math.cos(a0) * 40, 256 + Math.sin(a0) * 40);
+      g.lineTo(256 + Math.cos(a0) * (90 + Math.random() * 60), 256 + Math.sin(a0) * (90 + Math.random() * 60));
+      g.stroke();
+    }
+    return new THREE.CanvasTexture(c);
+  }
+
+  /** 粒子沿弦流动：过心前相对向后飞掠（dir=-1），过心后逆转向前（dir=+1，暗示冲出） */
   function updateParticles(dt) {
     const posAttr = pGeo.getAttribute('position');
     const colAttr = pGeo.getAttribute('color');
     const flow = dt * speed * 0.16;
+    const dir = camS > 0.5 ? 1 : -1;   // (A2) 方向因子
     for (let i = 0; i < P_COUNT; i++) {
-      pS[i] -= flow;
+      pS[i] += flow * dir;
       if (pS[i] < 0) { pS[i] += 1; pAngle[i] = Math.random() * Math.PI * 2; }
+      if (pS[i] > 1) { pS[i] -= 1; pAngle[i] = Math.random() * Math.PI * 2; }
       const s = pS[i];
       const cx = A.x * (1 - 2 * s), cy = A.y * (1 - 2 * s), cz = A.z * (1 - 2 * s);
       const ca = Math.cos(pAngle[i]) * pRad[i], sa = Math.sin(pAngle[i]) * pRad[i];
@@ -4178,6 +4354,34 @@ APP.AnimModule = (function () {
       // 颜色随深度升温：两端暗红 → 地心亮黄
       const heat = 1 - Math.abs(s - 0.5) * 2;
       colAttr.setXYZ(i, 0.55 + heat * 0.45, 0.16 + heat * 0.62, 0.05 + heat * 0.30);
+    }
+    posAttr.needsUpdate = true;
+    colAttr.needsUpdate = true;
+  }
+
+  /** (C2) 速度线：与粒子同向同速，两端点 = 弦上 (s) 与 (s + L·dir)，颜色同套深度升温（×0.8） */
+  function updateSpeedLines(dt) {
+    if (!slGeo) return;
+    const posAttr = slGeo.getAttribute('position');
+    const colAttr = slGeo.getAttribute('color');
+    const flow = dt * speed * 0.16;
+    const dir = camS > 0.5 ? 1 : -1;
+    for (let i = 0; i < SL_COUNT; i++) {
+      slS[i] += flow * dir;
+      if (slS[i] < 0) slS[i] += 1;
+      if (slS[i] > 1) slS[i] -= 1;
+      const heat = 1 - Math.abs(slS[i] - 0.5) * 2;
+      const cr = (0.55 + heat * 0.45) * 0.8, cg = (0.16 + heat * 0.62) * 0.8, cb = (0.05 + heat * 0.30) * 0.8;
+      const ca = Math.cos(slAngle[i]) * slRad[i], sa = Math.sin(slAngle[i]) * slRad[i];
+      for (let e = 0; e < 2; e++) {
+        const s = slS[i] + (e === 0 ? 0 : slLen[i] * dir);   // 第二个端点沿飞行方向拉开
+        const cx = A.x * (1 - 2 * s), cy = A.y * (1 - 2 * s), cz = A.z * (1 - 2 * s);
+        posAttr.setXYZ(i * 2 + e,
+          cx + W.x * ca + U.x * sa,
+          cy + W.y * ca + U.y * sa,
+          cz + W.z * ca + U.z * sa);
+        colAttr.setXYZ(i * 2 + e, cr, cg, cb);
+      }
     }
     posAttr.needsUpdate = true;
     colAttr.needsUpdate = true;
@@ -4298,7 +4502,8 @@ APP.AnimModule = (function () {
   function easeInOut(k) { return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
   function smooth(k) { return k * k * (3 - 2 * k); }
 
-  return { play, pause, skip, abort, setSpeed, isActive, getState, bindControls };
+  return { play, pause, skip, abort, setSpeed, isActive, getState, bindControls,
+    __debug: () => ({ timeDip, milestoneDone, camS, milestoneTimer }) };   // 仅供测试断言（手册 A2.3）
 })();
 
 </script>
