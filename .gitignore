@@ -15,3 +15,5 @@ Thumbs.db
 # CDP 诊断残留（tools/diag-*.mjs 运行时生成）
 .chrome-diag/
 .shot*.png
+build/
+antipode-minitool.zip
