@@ -2586,12 +2586,31 @@ APP.DataModule = (function () {
     return Buffer.from(b64, 'base64').toString('binary');
   }
 
+  /** 补充城市：NE 数据源遗漏、但定位/徽章场景常见的城市（坐标为城市中心近似值；py = 拼音搜索键） */
+  const EXTRA_CITIES = [
+    { n: '宜春', py: 'yichun', c: '中国', la: 27.7955, lo: 114.3836, p: 500 },
+    { n: '万载', py: 'wanzai', c: '中国', la: 27.8238, lo: 114.4455, p: 100 },
+    { n: '上饶', py: 'shangrao', c: '中国', la: 28.4551, lo: 117.9433, p: 600 },
+    { n: '抚州', py: 'fuzhou-jx', c: '中国', la: 27.9821, lo: 116.3582, p: 500 },
+    { n: '吉安', py: 'jian', c: '中国', la: 27.1138, lo: 114.9863, p: 400 },
+    { n: '赣州', py: 'ganzhou', c: '中国', la: 25.8309, lo: 114.9351, p: 800 },
+    { n: '景德镇', py: 'jingdezhen', c: '中国', la: 29.2688, lo: 117.1795, p: 600 },
+    { n: '九江', py: 'jiujiang', c: '中国', la: 29.7052, lo: 116.0007, p: 800 },
+    { n: '新余', py: 'xinyu', c: '中国', la: 27.8175, lo: 114.9175, p: 400 },
+    { n: '鹰潭', py: 'yingtan', c: '中国', la: 28.2600, lo: 117.0694, p: 300 },
+    { n: '佛山', py: 'foshan', c: '中国', la: 23.0219, lo: 113.1219, p: 900 },
+    { n: '珠海', py: 'zhuhai', c: '中国', la: 22.2710, lo: 113.5767, p: 800 },
+    { n: '海口', py: 'haikou', c: '中国', la: 20.0442, lo: 110.3417, p: 900 },
+  ];
+
   /** 初始化（data = window.APP_DATA） */
   function init(data) {
     const bin = b64ToBinary(data.landmaskB64);
     landmask = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) landmask[i] = bin.charCodeAt(i);
-    cities = data.cities || [];
+    cities = (data.cities || []).concat(EXTRA_CITIES);   // 合并补充城市（含中文名，可直接命中中文搜索）
+    // 预计算小写英文名，避免搜索时每次全表 toLowerCase
+    for (const c of cities) c._nl = (c.py || c.n).toLowerCase();
     return { landBytes: landmask.length, cities: cities.length };
   }
 
@@ -2730,7 +2749,7 @@ APP.DataModule = (function () {
     }
     // 英文子串匹配
     for (const c of cities) {
-      if (c.n.toLowerCase().includes(s)) push(c);
+      if (c._nl.includes(s) || c.n.includes(s)) push(c);   // 英文/拼音 + 中文名双向匹配
     }
     return out;
   }
