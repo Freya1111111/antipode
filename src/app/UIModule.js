@@ -90,13 +90,20 @@ APP.UIModule = (function () {
       }
     });
 
-    // (B2) 生成分享卡片
-    $('card-btn').addEventListener('click', () => {
+    // (B2) 生成分享卡片（renderCard 为 async：纹理加载带 1.5s 超时回退）
+    $('card-btn').addEventListener('click', async () => {
       if (!APP.ShareCardModule) return;
-      const a = window.__currentPos || { lat: 39.9042, lon: 116.4074 };
-      const b = G().antipode(a.lat, a.lon);
-      const model = APP.ShareCardModule.buildCardModel(a, b, { fromName: window.__lastPlace || '我这里' });
-      APP.ShareCardModule.openPreview(APP.ShareCardModule.renderCard(model));
+      const btn = $('card-btn');
+      btn.disabled = true; btn.textContent = '生成中…';
+      try {
+        const a = window.__currentPos || { lat: 39.9042, lon: 116.4074 };
+        const b = G().antipode(a.lat, a.lon);
+        const model = APP.ShareCardModule.buildCardModel(a, b, { fromName: window.__lastPlace || '我这里' });
+        const canvas = await APP.ShareCardModule.renderCard(model);
+        APP.ShareCardModule.openPreview(canvas);
+      } finally {
+        btn.disabled = false; btn.textContent = '🖼 生成分享卡片';
+      }
     });
   }
 
