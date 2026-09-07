@@ -249,4 +249,22 @@ test('buildCardModel：北京完整模型（对跖实测为阿根廷陆地 → �
   assert.ok(m.surface.length > 0 && m.date.length > 0);
 });
 
+// ---------- 中文城市搜索（别名表） ----------
+test('searchCities：中文「北京」命中且显示中文名', () => {
+  const r = D.searchCities('北京');
+  assert.ok(r.length >= 1 && r[0].name === '北京' && r[0].lat > 39 && r[0].lat < 40);
+});
+test('searchCities：「北京市」双向包含匹配', () => {
+  const r = D.searchCities('北京市');
+  assert.ok(r.length >= 1 && r[0].name === '北京');
+});
+test('searchCities：单字前缀「东」命中东京', () => {
+  const r = D.searchCities('东');
+  assert.ok(r.some((c) => c.name === '东京'));
+});
+test('searchCities：英文搜索不受影响', () => {
+  const r = D.searchCities('Tokyo');
+  assert.ok(r.length >= 1 && r[0].name === 'Tokyo');
+});
+
 console.log('[unit] 全部测试通过 ✅');
