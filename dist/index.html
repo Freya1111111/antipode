@@ -2842,6 +2842,28 @@ APP.LocationModule = (function () {
     }
   }
 
+  // ---------- Nominatim 熔断器（国内网络下该域名常被重置，ERR_CONNECTION_CLOSED） ----------
+  // 连续失败 ≥2 次 → 本会话内跳过所有 Nominatim 请求（搜索/反查均走离线降级）；
+  // 成功一次即复位。避免每次搜索都空耗请求 + 控制台刷屏。
+  const NOMI_FAIL_LIMIT = 2;
+  let nomiFailCount = 0;
+  let nomiDisabled = false;
+
+  function nominatimJSON(url) {
+    if (nomiDisabled) return Promise.reject(new Error('nominatim 熔断中（本会话跳过在线增强）'));
+    return fetchJSON(url).then(
+      (data) => { nomiFailCount = 0; return data; },
+      (e) => {
+        nomiFailCount += 1;
+        if (nomiFailCount >= NOMI_FAIL_LIMIT) {
+          nomiDisabled = true;
+          console.warn('[antipode] Nominatim 连续失败，本会话已停用在线地名增强（离线功能不受影响）');
+        }
+        throw e;
+      }
+    );
+  }
+
   // ---------- 1. 坐标解析 ----------
   /**
    * 支持格式：
@@ -3055,10 +3077,12 @@ APP.LocationModule = (function () {
     if (cached) return cached;
 
     const local = D().searchCities(query); // 内置（离线可用）
+    // 在线增强仅在本地结果不足时尝试（本地已足够 → 不空耗请求；熔断后直接跳过）
+    if (nomiDisabled || local.length >= 5) return local.slice(0, 8);
     let online = [];
     try {
       const url = `${GEO_API}/search?format=json&limit=5&q=${encodeURIComponent(q)}`;
-      const rows = await fetchJSON(url);
+      const rows = await nominatimJSON(url);
       online = rows.map((r) => ({
         place_id: r.place_id,
         name: r.display_name,
@@ -3091,9 +3115,9 @@ APP.LocationModule = (function () {
     let name = null;
     try {
       const url = `${GEO_API}/reverse?format=jsonv2&lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}`;
-      const r = await fetchJSON(url);
+      const r = await nominatimJSON(url);
       if (r && r.display_name) name = r.display_name;
-    } catch (e) { /* 在线失败 → 降级 */ }
+    } catch (e) { /* 在线失败/熔断 → 降级 */ }
     if (!name) {
       const near = D().nearestCity(lat, lon, 500);
       name = near ? `${near.name}附近（${near.country}）` : '（公海/无人区附近无大城市）';
