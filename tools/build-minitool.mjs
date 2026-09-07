@@ -195,6 +195,17 @@ function cutRange(content, label, startAnchor, endAnchor, replacement = '') {
   s = mustReplace(s, 'index.html/2D 按钮',
     '<button id="mode-2d">2D</button>',
     '<button id="mode-2d" disabled title="离线包不支持在线地图瓦片">2D</button>');
+  // 3. 小工具专属覆盖：容器状态栏安全区 + 信息抽屉改左侧（避开容器右侧的分享/更多按钮）
+  s = mustReplace(s, 'index.html/style 结束',
+    '  </style>',
+    `  /* ===== 小工具覆盖层（build-minitool 注入） ===== */
+    @media (max-width: 760px) {
+      #topbar { top: calc(env(safe-area-inset-top, 0px) + 12px); }
+      #panel { right: auto; left: 0; border-radius: 0 14px 14px 0; transform: translateX(-105%); }
+      #panel.open { transform: translateX(0); }
+      #panel-handle { right: auto; left: 0; border-radius: 0 12px 12px 0; }
+    }
+  </style>`);
   // 2D 按钮无 .hud-seg-2d 类也没关系：mustReplace 只需命中现有文本
   write('index.html', s);
 }
