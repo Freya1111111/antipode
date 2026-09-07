@@ -25,7 +25,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    #gl { position: fixed; inset: 0; cursor: grab; }
+    #gl { position: fixed; inset: 0; cursor: grab; touch-action: none; }
     #gl:active { cursor: grabbing; }
     /* 2D 模式独立容器（Leaflet） */
     #map2d { position: fixed; inset: 0; display: none; cursor: grab; }
@@ -647,7 +647,7 @@
     <div class="txt">正在接入卫星影像 …</div>
   </div>
 
-  <div id="hint">拖动旋转 · 滚轮缩放 · 点击地表定位</div>
+  <div id="hint">拖动旋转 · 滚轮/双指缩放 · 点击地表定位</div>
 
   <link rel="stylesheet" href="vendor/leaflet.css">
   <script src="vendor/three.min.js"></script>
