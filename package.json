@@ -1,6 +1,6 @@
 {
   "name": "antipode",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "对跖点 · Antipode —— 3D 写实地球对跖点可视化（单文件静态产物）",
   "type": "module",
