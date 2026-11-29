@@ -5,9 +5,6 @@ on:
     - cron: "17 * * * *"
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 concurrency:
   group: gitee-mirror
   cancel-in-progress: false
@@ -19,13 +16,21 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Fetch Gitee master and mirror it
+      - name: Sync Gitee master into GitHub
+        env:
+          GITEE_URL: "https://gitee.com/freya-tong/antipode.git"
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
         run: |
-          git remote add gitee "https://gitee.com/freya-tong/antipode.git"
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes"
+          git remote add gitee "$GITEE_URL"
           git fetch gitee master --tags --force
           if git merge-base --is-ancestor FETCH_HEAD HEAD; then
             echo "GitHub 已包含 Gitee 最新提交，无需同步"
             exit 0
           fi
-          git push origin FETCH_HEAD:refs/heads/master --force
-          git push origin --tags --force
+          git remote set-url origin "git@github.com:${GITHUB_REPOSITORY}.git"
+          git push --force origin FETCH_HEAD:refs/heads/master
+          git push --force origin --tags
