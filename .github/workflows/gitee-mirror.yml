@@ -1,2 +1,31 @@
-©K)Ü~º&+^z‰ìrºWœ®‰õï
-+‘ùhÁØ¬¥«\†—«š+,Š‰ìr‰íz{lÂ¸­yÊ'rêëzw2‚º.¦­yé¢®º+q©ÜzX§¦º ­ë,}©lz:²h«®Šëº{(æîÛ¥j×¬¶Ë^¦Ë¬zÆœ¶*'³÷!yÉ(ºÛøÂ+a}ë\…×©¶'jg…z×!+^zf¬µêÚÙ¢®º+ŠÚî­­é¨µæv­yèm¶›?ş­yç(›÷ë{&­¢x?j{b¦‡^‚+`Š×ŞµÈ`Š×™«-z»Z‚Çè­Ç¢~­™êày¶¬z+Ç¬¶ŠÅ0‡@@¶§yÈh+G¹±¢µçÆ+t~("¶›¬†Šâ‚)Å0‡@­çìşšvÏæjË^­ú+qè"¶›¬†Šâ‚)íj¢·
+name: Sync from Gitee
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gitee-mirror
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch Gitee master and mirror it
+        run: |
+          git remote add gitee "https://gitee.com/freya-tong/antipode.git"
+          git fetch gitee master --tags --force
+          if git merge-base --is-ancestor FETCH_HEAD HEAD; then
+            echo "GitHub å·²åŒ…å« Gitee æœ€æ–°æäº¤ï¼Œæ— éœ€åŒæ­¥"
+            exit 0
+          fi
+          git push origin FETCH_HEAD:refs/heads/master --force
+          git push origin --tags --force
